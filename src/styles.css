@@ -79,6 +79,12 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 /* ---------------------------------------------------------------- layout */
 #app { display: flex; height: 100vh; }
 
+/* Bande réservée à la vue web de Venice (webview enfant posée par-dessus, côté Rust). */
+#venice-zone { flex: 0 0 var(--venice-w, 45vw); background: var(--bg-side); }
+#venice-divider { flex: 0 0 6px; cursor: col-resize; background: var(--border); touch-action: none; }
+#venice-divider:hover, #venice-divider.dragging { background: var(--accent); }
+#venice-btn.active { border-color: var(--accent); color: var(--accent); }
+
 #sidebar {
   width: 270px;
   flex-shrink: 0;

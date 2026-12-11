@@ -20,6 +20,7 @@ import { initTemplates } from "./templates-ui";
 import { checkBudget } from "./budget";
 import { openGallery } from "./gallery-ui";
 import { initVoice, stopVoice } from "./voice-ui";
+import { initVeniceView } from "./venice-view";
 import "./attachments";
 
 $("#open-settings").addEventListener("click", () => openSettings());
@@ -101,6 +102,7 @@ async function init() {
   initLightbox({ toast });
   initTemplates();
   initVoice();
+  initVeniceView({ toast });
   initGitUi({
     workspace: () => (opts().kind === "code" ? opts().workspace : undefined),
     model: () => state.selectedModel || state.settings.codeModel,

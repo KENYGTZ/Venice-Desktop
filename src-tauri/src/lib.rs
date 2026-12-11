@@ -16,6 +16,7 @@ mod tools;
 mod updates;
 mod vault;
 mod venice;
+mod venice_view;
 mod web;
 mod workspace;
 
@@ -1266,6 +1267,9 @@ pub fn run() {
             project_context,
             dictation_start,
             dictation_stop,
+            venice_view::open_venice,
+            venice_view::set_venice_bounds,
+            venice_view::close_venice,
         ])
         .build(tauri::generate_context!())
         .expect("erreur au lancement de l'application");
