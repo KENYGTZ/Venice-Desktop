@@ -1270,6 +1270,7 @@ pub fn run() {
             venice_view::open_venice,
             venice_view::set_venice_bounds,
             venice_view::close_venice,
+            venice_view::set_venice_visible,
         ])
         .build(tauri::generate_context!())
         .expect("erreur au lancement de l'application");

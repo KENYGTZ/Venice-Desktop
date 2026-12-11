@@ -12,11 +12,13 @@ import { fork, switchBranch } from "./branches";
 import { initSpeech, speak, speakingId } from "./speech";
 import { openLightbox } from "./lightbox";
 import { openSettings } from "./settings-ui";
+import { isWebMode } from "./app-mode";
 
 // ---------------------------------------------------------------- messages
 
 export function renderWelcome() {
-  if (!state.keyConfigured) {
+  // En modo web no se pide clave nunca.
+  if (!state.keyConfigured && !isWebMode()) {
     el.messages.innerHTML = `<div class="welcome"><h2>Bienvenue</h2>
       <p>Pour commencer, ajoutez votre clé API Venice.</p>
       <p class="muted small">Elle reste sur cet appareil, dans le trousseau du système.</p>

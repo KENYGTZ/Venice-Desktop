@@ -5,7 +5,8 @@ import { escapeHtml } from "./markdown";
 import { loadProjects } from "./projects-ui";
 import { $, defaultModelFor, el, errMsg, state, uid } from "./state";
 import { applyTheme, autoModel, copy, fillModelSelect, fillTopModelSelect, loadModels, toast } from "./ui";
-import { refreshConvs, renderSidebar } from "./sidebar";
+import { newChat, refreshConvs, renderSidebar } from "./sidebar";
+import { applyAppMode, isWebMode } from "./app-mode";
 import { renderChrome } from "./chrome";
 import { renderWelcome } from "./thread";
 import { refreshPlan, renderAnalytics, renderPlanPanel } from "./plan";
@@ -13,6 +14,8 @@ import { refreshPlan, renderAnalytics, renderPlanPanel } from "./plan";
 // ---------------------------------------------------------------- réglages
 
 const s = {
+  appMode: $<HTMLSelectElement>("#s-app-mode"),
+  keyFieldset: $("#s-key-fieldset"),
   apiKey: $<HTMLInputElement>("#api-key"),
   keyStatus: $("#key-status"),
   model: $<HTMLSelectElement>("#s-model"),
@@ -529,6 +532,8 @@ export async function openSettings(tab = "general") {
   s.max.value = st.maxTokens?.toString() ?? "";
   s.theme.value = st.theme;
   s.enter.checked = st.sendOnEnter;
+  s.appMode.value = st.appMode ?? "web";
+  s.keyFieldset.hidden = s.appMode.value === "web";
   s.base.value = st.baseUrl;
   s.webProvider.value = st.webSearchProvider;
   s.webMode.value = st.webSearchMode ?? "auto";
@@ -604,6 +609,8 @@ $("#delete-key").addEventListener("click", async () => {
 
 $("#settings-cancel").addEventListener("click", () => el.settings.close());
 s.theme.addEventListener("change", () => applyTheme(s.theme.value as Settings["theme"]));
+// En modo web no se pide clave: el bloque de la clave solo se ve en modo api.
+s.appMode.addEventListener("change", () => (s.keyFieldset.hidden = s.appMode.value === "web"));
 el.settings.addEventListener("close", () => applyTheme(state.settings.theme));
 
 $("#settings-form").addEventListener("submit", async (e) => {
@@ -623,6 +630,7 @@ $("#settings-form").addEventListener("submit", async (e) => {
     maxTokens: num(s.max.value),
     theme: s.theme.value as Settings["theme"],
     sendOnEnter: s.enter.checked,
+    appMode: s.appMode.value as Settings["appMode"],
     webSearchProvider: s.webProvider.value as Settings["webSearchProvider"],
     webSearchMode: s.webMode.value as Settings["webSearchMode"],
     searxngUrl: s.searx.value.trim(),
@@ -698,6 +706,12 @@ $("#settings-form").addEventListener("submit", async (e) => {
     if (baseChanged) await loadModels();
     else fillTopModelSelect();
     renderChrome();
+    if (next.appMode !== prev.appMode) {
+      // web → pestaña Code y Venice abierta; api → la bienvenida vuelve a pedir la clave si falta.
+      applyAppMode();
+      if (isWebMode()) state.mode = "code";
+      newChat();
+    }
   } catch (err) {
     s.error.textContent = errMsg(err);
     s.error.hidden = false;

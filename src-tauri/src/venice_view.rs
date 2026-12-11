@@ -42,6 +42,14 @@ pub fn set_venice_bounds(app: AppHandle, x: f64, y: f64, w: f64, h: f64) -> Resu
     Ok(())
 }
 
+/// Oculta o muestra la vista sin destruirla: la webview nativa queda por encima del HTML
+/// y taparía los diálogos de la app (Réglages…) mientras están abiertos.
+#[tauri::command]
+pub fn set_venice_visible(app: AppHandle, visible: bool) -> Result<(), String> {
+    let Some(view) = app.get_webview(VENICE_LABEL) else { return Ok(()) };
+    if visible { view.show() } else { view.hide() }.map_err(|e| e.to_string())
+}
+
 #[tauri::command]
 pub fn close_venice(app: AppHandle) -> Result<(), String> {
     if let Some(view) = app.get_webview(VENICE_LABEL) {

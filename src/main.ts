@@ -21,6 +21,7 @@ import { checkBudget } from "./budget";
 import { openGallery } from "./gallery-ui";
 import { initVoice, stopVoice } from "./voice-ui";
 import { initVeniceView } from "./venice-view";
+import { applyAppMode, isWebMode } from "./app-mode";
 import "./attachments";
 
 $("#open-settings").addEventListener("click", () => openSettings());
@@ -117,7 +118,10 @@ async function init() {
     },
   });
   await refreshKeyStatus();
+  // Modo web: pestaña Code por defecto y vista de Venice abierta sin esperar clic.
+  if (isWebMode()) state.mode = "code";
   newChat();
+  applyAppMode();
   // Raccourci global : fenêtre ramenée au premier plan, nouvelle conversation.
   listen("quick-chat", () => {
     if (state.current) newChat();

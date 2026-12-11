@@ -33,6 +33,9 @@ pub struct Settings {
     pub max_tokens: Option<u32>,
     pub theme: String,
     pub send_on_enter: bool,
+    /// « web » : le chat passe par la vue web de Venice, sans clé d'API ;
+    /// « api » : client API et agent automatique (clé requise).
+    pub app_mode: String,
     /// « venice » (recherche intégrée de l'API), « brave » / « google » (outil web_search via
     /// /augment/search) ou « searxng » (instance auto-hébergée).
     pub web_search_provider: String,
@@ -161,6 +164,7 @@ impl Default for Settings {
             max_tokens: None,
             theme: "system".into(),
             send_on_enter: true,
+            app_mode: "web".into(),
             web_search_provider: "venice".into(),
             web_search_mode: "auto".into(),
             searxng_url: String::new(),

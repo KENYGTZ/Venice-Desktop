@@ -8,7 +8,7 @@
   </head>
   <body>
     <div id="app">
-      <div id="venice-zone" hidden></div>
+      <div id="venice-zone" hidden><div id="venice-banner" hidden>Modo web: el chat va por la ventana de Venice</div></div>
       <div id="venice-divider" title="Redimensionner la vue Venice" hidden></div>
       <aside id="sidebar">
         <div class="sidebar-top">
@@ -193,6 +193,17 @@
 
         <div class="tab" data-tab="general">
           <fieldset>
+            <legend>Modo</legend>
+            <label>Modo
+              <select id="s-app-mode">
+                <option value="web">web</option>
+                <option value="api">api</option>
+              </select>
+            </label>
+            <p class="muted small">web = el chat va en la ventana de Venice, sin clave ni consumo; api = agente automático, requiere clave.</p>
+          </fieldset>
+
+          <fieldset id="s-key-fieldset">
             <legend>Clé API Venice</legend>
             <p class="muted" id="key-status"></p>
             <div class="row">
