@@ -21,6 +21,9 @@ export const SEL = {
   modelName: "p",
   modelBadge: "span",
   moreModels: '[data-testid="minds-chat-add-models-button"]',
+  /** Catálogo « Más modelos »: un drawer con un interruptor por modelo (aria-label = nombre). */
+  catalogDialog: '[role="dialog"]',
+  catalogSwitch: "input.chakra-switch__input",
 };
 type Sel = typeof SEL;
 
@@ -35,6 +38,15 @@ export interface VeniceModel {
   badge: string;
   description: string;
   selected: boolean;
+}
+export interface CatalogModel {
+  name: string;
+  badge: string;
+  description: string;
+  /** Activado en el selector de Venice. */
+  enabled: boolean;
+  /** Lleva el icono de monedas de Venice (de pago con créditos). */
+  credits: boolean;
 }
 export interface PageReply {
   count: number;
@@ -205,6 +217,54 @@ function pageClickModel(S: Sel, name: string | null): boolean {
   return !!target;
 }
 
+/** Un paso hacia el catálogo « Más modelos »: abre el menú de modelos (sus opciones se
+ *  montan al abrirlo) y, cuando ya está el botón del final, lo pulsa. true = pulsado. */
+function pageOpenCatalogStep(S: Sel): boolean {
+  const more = document.querySelector<HTMLElement>(S.moreModels);
+  if (more) {
+    more.click();
+    return true;
+  }
+  const form = document.querySelector(S.composer)?.closest("form");
+  const b = form?.querySelector<HTMLButtonElement>(S.modelButton);
+  if (b && b.getAttribute("aria-expanded") !== "true") b.click();
+  return false;
+}
+
+// Con la vista oculta la animación de cierre del drawer se congela y puede quedar uno
+// « cerrándose » montado: se trabaja siempre con el último.
+function pageCatalog(S: Sel): CatalogModel[] | null {
+  const dlg = [...document.querySelectorAll(S.catalogDialog)].filter((d) => d.querySelector(S.catalogSwitch)).pop();
+  if (!dlg) return null;
+  return [...dlg.querySelectorAll<HTMLInputElement>(S.catalogSwitch)].map((sw) => {
+    let row: Element = sw;
+    while (row.parentElement && row !== dlg && !row.querySelector("p")) row = row.parentElement;
+    const ps = row.querySelectorAll("p");
+    const badge = [...row.querySelectorAll("span")].filter((s) => !s.children.length).map((s) => s.textContent?.trim() ?? "").find(Boolean) ?? "";
+    return {
+      name: sw.getAttribute("aria-label") ?? ps[0]?.textContent?.trim() ?? "",
+      badge,
+      description: ps[1]?.textContent?.trim() ?? "",
+      enabled: sw.getAttribute("aria-checked") === "true",
+      credits: !!row.querySelector("svg"),
+    };
+  });
+}
+
+/** Activa en el catálogo el modelo `name`; devuelve si queda activado (null si no aparece). */
+function pageEnableInCatalog(S: Sel, name: string): boolean | null {
+  const dlg = [...document.querySelectorAll(S.catalogDialog)].filter((d) => d.querySelector(S.catalogSwitch)).pop();
+  const sw = dlg && [...dlg.querySelectorAll<HTMLInputElement>(S.catalogSwitch)].find((i) => i.getAttribute("aria-label") === name);
+  if (!sw) return null;
+  if (sw.getAttribute("aria-checked") !== "true") sw.click();
+  return sw.getAttribute("aria-checked") === "true";
+}
+
+function pageCloseCatalog(S: Sel): void {
+  const dlg = [...document.querySelectorAll(S.catalogDialog)].filter((d) => d.querySelector(S.catalogSwitch)).pop();
+  dlg?.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", code: "Escape", keyCode: 27, bubbles: true }));
+}
+
 // ---------------------------------------------------------------- lado de la app
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -279,6 +339,46 @@ export async function veniceSelectModel(name: string | null): Promise<void> {
   }
   await call<boolean>(pageModelMenu, SEL, false).catch(() => false);
   throw new Error(name ? `Venice no tiene el modelo « ${name} ».` : "Venice no muestra « Más modelos ».");
+}
+
+async function openCatalog(): Promise<boolean> {
+  await waitReady();
+  for (let i = 0; i < 15; i++) {
+    if (await call<boolean>(pageOpenCatalogStep, SEL)) return true;
+    await sleep(150);
+  }
+  return false;
+}
+
+/** Catálogo completo de modelos de chat de Venice (activados o no). */
+export async function veniceCatalog(): Promise<CatalogModel[] | null> {
+  if (!(await openCatalog())) return null;
+  try {
+    for (let i = 0; i < 15; i++) {
+      await sleep(200);
+      const list = await call<CatalogModel[] | null>(pageCatalog, SEL);
+      if (list?.length) return list;
+    }
+    return null;
+  } finally {
+    await call<void>(pageCloseCatalog, SEL).catch(() => undefined);
+  }
+}
+
+/** Activa `name` en el catálogo de Venice para que salga en su selector. */
+export async function veniceEnableModel(name: string): Promise<void> {
+  if (!(await openCatalog())) throw new Error("Venice no muestra su catálogo de modelos.");
+  try {
+    for (let i = 0; i < 15; i++) {
+      await sleep(200);
+      const on = await call<boolean | null>(pageEnableInCatalog, SEL, name);
+      if (on) return;
+    }
+    throw new Error(`No se ha podido activar « ${name} » en Venice.`);
+  } finally {
+    await call<void>(pageCloseCatalog, SEL).catch(() => undefined);
+    await sleep(400); // que el menú de modelos se rehaga con el nuevo
+  }
 }
 
 /** Escribe el texto en el chat de Venice, lo envía y espera a que Venice lo acepte. */

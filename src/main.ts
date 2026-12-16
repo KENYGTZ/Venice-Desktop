@@ -22,7 +22,7 @@ import { openGallery } from "./gallery-ui";
 import { initVoice, stopVoice } from "./voice-ui";
 import { initVeniceView } from "./venice-view";
 import { applyAppMode, isWebMode } from "./app-mode";
-import { initWebModels, refreshWebModels } from "./web-models";
+import { initWebModels } from "./web-models";
 import "./attachments";
 
 $("#open-settings").addEventListener("click", () => openSettings());
@@ -124,7 +124,6 @@ async function init() {
   newChat();
   applyAppMode();
   initWebModels({ toast });
-  void refreshWebModels();
   // Raccourci global : fenêtre ramenée au premier plan, nouvelle conversation.
   listen("quick-chat", () => {
     if (state.current) newChat();

@@ -712,7 +712,7 @@ $("#settings-form").addEventListener("submit", async (e) => {
       applyAppMode();
       if (isWebMode()) state.mode = "code";
       newChat();
-      void refreshWebModels();
+      void refreshWebModels(true);
     }
   } catch (err) {
     s.error.textContent = errMsg(err);
