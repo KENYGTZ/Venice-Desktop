@@ -17,6 +17,14 @@ import { isWebMode } from "./app-mode";
 // ---------------------------------------------------------------- messages
 
 export function renderWelcome() {
+  // Modo web: sin pantalla de carpeta ni de clave; se escribe directamente a Venice.
+  if (isWebMode()) {
+    el.messages.innerHTML = `<div class="welcome"><h2>Venice</h2>
+      <p>Escribe abajo: el mensaje va al chat de Venice de la izquierda y su respuesta aparece aquí.</p>
+      <p class="muted small">Sin clave de API ni consumo: usa tu sesión de venice.ai.</p>
+    </div>`;
+    return;
+  }
   // En modo web no se pide clave nunca.
   if (!state.keyConfigured && !isWebMode()) {
     el.messages.innerHTML = `<div class="welcome"><h2>Bienvenue</h2>

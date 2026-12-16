@@ -14,6 +14,8 @@ import { guessRisk, renderConversation, rerenderMessage, scrollBottom } from "./
 import { renderAttachments } from "./attachments";
 import { openSettings } from "./settings-ui";
 import { checkBudget } from "./budget";
+import { isWebMode } from "./app-mode";
+import { runWebTurn, sendWeb, stopWeb } from "./web-run";
 
 const MAX_CHAT_STEPS = 15;
 const MAX_AUTO_CONTINUE = 2;
@@ -33,6 +35,8 @@ export async function saveCurrent() {
 }
 
 export async function send() {
+  // Modo web: el mensaje va al chat de Venice, sin clave ni carpeta de trabajo.
+  if (isWebMode()) return sendWeb();
   if (state.busy) return stop();
   const text = el.input.value.trim();
   const { images, files } = state.pending;
@@ -115,6 +119,11 @@ export async function send() {
 
 /** Réponse au dernier message : texte (agent) ou image selon le mode de la conversation. */
 export const runTurn = () => {
+  if (isWebMode()) {
+    // Regenerar / editar en modo web: se reenvía a Venice el último mensaje del usuario.
+    const last = [...(state.current?.messages ?? [])].reverse().find((m) => m.role === "user");
+    return last ? runWebTurn(last.content) : Promise.resolve(null);
+  }
   switch (state.mediaMode) {
     case "image":
       return runImage();
@@ -804,6 +813,7 @@ export async function runTransform(op: ImageOp, src: string, prompt = ""): Promi
 }
 
 export async function stop() {
+  if (isWebMode()) return stopWeb();
   const b = state.busy;
   if (!b) return;
   b.stopped = true;

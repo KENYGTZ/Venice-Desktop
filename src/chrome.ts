@@ -11,6 +11,7 @@ import { openCharacterDialog } from "./characters-ui";
 import { newChat, projectOptions } from "./sidebar";
 import { renderConversation, renderWelcome } from "./thread";
 import { renderActivity, renderUsage, saveCurrent } from "./run";
+import { isWebMode } from "./app-mode";
 
 // ---------------------------------------------------------------- options de la conversation
 
@@ -83,8 +84,9 @@ export function renderChrome() {
   el.sysToggle.classList.toggle("on", o.systemAccess);
   el.mcpToggle.querySelector("span")!.textContent = `MCP ${mcpToolCount()}`;
   el.mcpToggle.title = state.mcp.map((s) => `${s.name} : ${s.state === "ready" ? `${s.tools.length} outils` : s.state}`).join("\n");
-  el.input.placeholder =
-    o.kind === "code"
+  el.input.placeholder = isWebMode()
+    ? "Escribe a Venice…"
+    : o.kind === "code"
       ? "Décrivez la tâche à réaliser dans le projet…"
       : img
         ? "Décrivez l'image à générer…"

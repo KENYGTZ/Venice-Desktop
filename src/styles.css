@@ -91,11 +91,29 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
   border-bottom: 1px solid var(--border);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-/* Modo web: nada de la interfaz API (composer, modelo, consumo, enviar). */
-#app.web-mode #composer-wrap,
+/* Modo web: la caja de texto va al chat de Venice; fuera todo lo que depende de la API
+   (modelo, consumo, adjuntos, voz, búsqueda, imagen/vídeo/música, MCP, carpeta, permisos). */
 #app.web-mode #model-select,
 #app.web-mode #usage-info,
-#app.web-mode #send-btn { display: none !important; }
+#app.web-mode #ctx-meter,
+#app.web-mode #attach-btn,
+#app.web-mode #web-toggle,
+#app.web-mode #img-toggle,
+#app.web-mode #img-aspect,
+#app.web-mode #img-variants,
+#app.web-mode #seed-chip,
+#app.web-mode #vid-toggle,
+#app.web-mode #music-toggle,
+#app.web-mode #media-opts,
+#app.web-mode #sys-toggle,
+#app.web-mode #mcp-toggle,
+#app.web-mode #voice-btn,
+#app.web-mode #mic-btn,
+#app.web-mode #ws-picker,
+#app.web-mode #perm-select,
+#app.web-mode #prompt-select,
+#app.web-mode #effort-select,
+#app.web-mode #compare-select { display: none !important; }
 /* Barra lateral oculta con la vista abierta: fuera del flujo, para no tapar el divisor. */
 #app.sidebar-hidden #venice-zone:not([hidden]) ~ #sidebar { display: none; }
 
