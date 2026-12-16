@@ -2,6 +2,9 @@
 // (#venice-zone). Le séparateur règle sa largeur ; les coordonnées envoyées à Rust sont
 // en pixels physiques (CSS × devicePixelRatio). En mode web, une franja (#venice-banner)
 // occupe le haut de la bande et la webview se place juste en dessous.
+//
+// La vista puede existir oculta: el puente (venice-bridge.ts) escribe y lee en ella aunque
+// no se vea. El botón Venice solo la muestra u oculta; no la destruye.
 import { invoke } from "@tauri-apps/api/core";
 import { $, errMsg } from "./state";
 
@@ -17,45 +20,62 @@ const banner = $<HTMLDivElement>("#venice-banner");
 const divider = $<HTMLDivElement>("#venice-divider");
 
 let toast: Toast = () => {};
-let open = false;
+let created = false; // la webview existe
+let shown = false; // el usuario quiere verla
+let dialogOpen = false; // un <dialog> de la app la taparía
 let width = Math.round(window.innerWidth * 0.45);
 let raf = 0;
 
 const clamp = (w: number) => Math.max(MIN_VIEW, Math.min(Math.round(w), window.innerWidth - MIN_REST));
+const report = (e: unknown) => {
+  console.error(errMsg(e));
+  toast(errMsg(e), true);
+};
 
 function apply() {
-  if (!open) return;
+  if (!created || !shown) return;
   width = clamp(width);
   document.documentElement.style.setProperty("--venice-w", `${width}px`);
   const dpr = window.devicePixelRatio || 1;
   const top = banner.hidden ? 0 : banner.offsetHeight;
-  invoke("set_venice_bounds", { x: 0, y: top * dpr, w: width * dpr, h: (window.innerHeight - top) * dpr }).catch((e) =>
-    toast(errMsg(e), true),
-  );
+  invoke("set_venice_bounds", { x: 0, y: top * dpr, w: width * dpr, h: (window.innerHeight - top) * dpr }).catch(report);
 }
 const schedule = () => {
   if (!raf) raf = requestAnimationFrame(() => ((raf = 0), apply()));
 };
 
-function show(on: boolean) {
-  open = on;
+/** Pone la zona reservada, el botón y la webview nativa de acuerdo con el estado. */
+function sync() {
+  const on = created && shown;
   zone.hidden = !on;
   divider.hidden = !on;
   btn.classList.toggle("active", on);
+  if (created) invoke("set_venice_visible", { visible: on && !dialogOpen }).catch(report);
+  if (on) apply();
 }
 
-/** Ouvre la vue Venice (sans effet si elle l'est déjà). */
-export async function openVenice() {
-  if (open) return;
+/** Crea la vista de Venice si no existe; `visible` decide si se muestra. */
+export async function openVenice(visible = true) {
   try {
-    await invoke("open_venice");
-    show(true);
-    apply();
+    if (!created) {
+      await invoke("open_venice");
+      created = true;
+    }
+    shown = visible;
+    sync();
   } catch (e) {
-    console.error(errMsg(e));
-    toast(errMsg(e), true);
+    report(e);
   }
 }
+
+/** Muestra u oculta la vista (sin destruirla). */
+export function showVenice(on: boolean) {
+  if (!created) return void openVenice(on);
+  shown = on;
+  sync();
+}
+
+export const isVeniceShown = () => created && shown;
 
 /** Affiche ou masque la franja « Modo web » et replace la webview en conséquence. */
 export function setVeniceBanner(on: boolean) {
@@ -66,16 +86,7 @@ export function setVeniceBanner(on: boolean) {
 export function initVeniceView(deps: { toast: Toast }) {
   toast = deps.toast;
 
-  btn.addEventListener("click", async () => {
-    if (!open) return openVenice();
-    try {
-      await invoke("close_venice");
-      show(false);
-    } catch (e) {
-      console.error(errMsg(e));
-      toast(errMsg(e), true);
-    }
-  });
+  btn.addEventListener("click", () => showVenice(!(created && shown)));
 
   divider.addEventListener("pointerdown", (e) => {
     divider.setPointerCapture(e.pointerId);
@@ -97,11 +108,10 @@ export function initVeniceView(deps: { toast: Toast }) {
   window.addEventListener("resize", schedule);
 
   // La webview nativa queda por encima del HTML: se oculta mientras haya un <dialog> abierto.
-  let dialogOpen = false;
   new MutationObserver(() => {
     const now = !!document.querySelector("dialog[open]");
     if (now === dialogOpen) return;
     dialogOpen = now;
-    if (open) invoke("set_venice_visible", { visible: !now }).catch((e) => toast(errMsg(e), true));
+    sync();
   }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ["open"] });
 }

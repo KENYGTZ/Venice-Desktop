@@ -8,6 +8,8 @@ import { updateComposerState } from "./chrome";
 import { renderConversation, rerenderMessage } from "./thread";
 import { saveCurrent } from "./run";
 import { veniceInfo, veniceOpenThread, veniceRead, veniceSend, veniceStop } from "./venice-bridge";
+import { showVenice } from "./venice-view";
+import { currentWebModel } from "./web-models";
 
 export const WEB_MODEL = "venice-web";
 const POLL_MS = 600;
@@ -52,7 +54,7 @@ export async function stopWeb() {
 export async function runWebTurn(prompt: string): Promise<Message | null> {
   const conv = state.current as WebConversation | null;
   if (!conv) return null;
-  const msg: Message = { id: uid(), role: "assistant", content: "", model: WEB_MODEL, createdAt: Date.now() };
+  const msg: Message = { id: uid(), role: "assistant", content: "", model: currentWebModel() ?? WEB_MODEL, createdAt: Date.now() };
   conv.messages.push(msg);
   state.busy = { requestId: "", msgId: msg.id, stopped: false };
   updateComposerState();
@@ -85,6 +87,8 @@ export async function runWebTurn(prompt: string): Promise<Message | null> {
   } catch (e) {
     msg.error = errMsg(e);
     toast(errMsg(e), true);
+    // Si la página de Venice no responde (sesión cerrada, aviso, captcha…), se enseña para verlo.
+    showVenice(true);
   } finally {
     state.busy = null;
     conv.updatedAt = Date.now();

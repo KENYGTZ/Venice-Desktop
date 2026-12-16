@@ -15,6 +15,12 @@ export const SEL = {
   body: ".whitespace-normal",
   codeblock: "div.codeblock",
   codeLang: ".code-block-header span",
+  /** Botón del selector de modelos (« Agente ▾ ») dentro del formulario del composer. */
+  modelButton: "button.chakra-menu__menu-button",
+  modelItem: '[role="menuitemradio"]',
+  modelName: "p",
+  modelBadge: "span",
+  moreModels: '[data-testid="minds-chat-add-models-button"]',
 };
 type Sel = typeof SEL;
 
@@ -23,6 +29,12 @@ export interface PageInfo {
   ready: boolean;
   count: number;
   generating: boolean;
+}
+export interface VeniceModel {
+  name: string;
+  badge: string;
+  description: string;
+  selected: boolean;
 }
 export interface PageReply {
   count: number;
@@ -153,6 +165,46 @@ function pageRead(S: Sel): PageReply {
   };
 }
 
+/** Abre (true) o cierra (false) el menú de modelos; devuelve si existe el botón. */
+function pageModelMenu(S: Sel, open: boolean): boolean {
+  const form = document.querySelector(S.composer)?.closest("form");
+  const b = form?.querySelector<HTMLButtonElement>(S.modelButton);
+  if (!b) return false;
+  if ((b.getAttribute("aria-expanded") === "true") !== open) b.click();
+  return true;
+}
+
+function pageModels(S: Sel): VeniceModel[] | null {
+  const form = document.querySelector(S.composer)?.closest("form");
+  const b = form?.querySelector(S.modelButton);
+  const list = b && document.getElementById(b.getAttribute("aria-controls") ?? "");
+  if (!list) return null;
+  // textContent y no innerText: con la vista oculta no hay renderizado y innerText sale vacío.
+  return [...list.querySelectorAll(S.modelItem)].map((i) => {
+    const ps = i.querySelectorAll(S.modelName);
+    return {
+      name: ps[0]?.textContent?.trim() ?? "",
+      // El primer span sin hijos con texto (« Privado », « Anon »): los de fuera envuelven todo.
+      badge: [...i.querySelectorAll(S.modelBadge)].filter((s) => !s.children.length).map((s) => s.textContent?.trim() ?? "").find(Boolean) ?? "",
+      description: ps[1]?.textContent?.trim() ?? "",
+      selected: i.getAttribute("aria-checked") === "true",
+    };
+  });
+}
+
+function pageClickModel(S: Sel, name: string | null): boolean {
+  const form = document.querySelector(S.composer)?.closest("form");
+  const b = form?.querySelector(S.modelButton);
+  const list = b && document.getElementById(b.getAttribute("aria-controls") ?? "");
+  if (!list) return false;
+  const target =
+    name === null
+      ? list.querySelector<HTMLElement>(S.moreModels)
+      : [...list.querySelectorAll<HTMLElement>(S.modelItem)].find((i) => i.querySelector(S.modelName)?.textContent?.trim() === name);
+  target?.click();
+  return !!target;
+}
+
 // ---------------------------------------------------------------- lado de la app
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -198,6 +250,35 @@ function newChatUrl(current: string): string {
   u.search = "";
   u.hash = "";
   return u.toString();
+}
+
+/** Modelos que el usuario tiene activados en el selector de Venice (null si no hay selector). */
+export async function veniceModels(): Promise<VeniceModel[] | null> {
+  await waitReady();
+  if (!(await call<boolean>(pageModelMenu, SEL, true))) return null;
+  try {
+    // El menú se monta un instante después de abrirlo.
+    for (let i = 0; i < 10; i++) {
+      await sleep(150);
+      const list = await call<VeniceModel[] | null>(pageModels, SEL);
+      if (list?.length) return list;
+    }
+    return null;
+  } finally {
+    await call<boolean>(pageModelMenu, SEL, false).catch(() => false);
+  }
+}
+
+/** Elige un modelo en Venice por su nombre; `null` = « Más modelos » (catálogo de Venice). */
+export async function veniceSelectModel(name: string | null): Promise<void> {
+  await waitReady();
+  if (!(await call<boolean>(pageModelMenu, SEL, true))) throw new Error("Venice no muestra el selector de modelos.");
+  for (let i = 0; i < 10; i++) {
+    await sleep(150);
+    if (await call<boolean>(pageClickModel, SEL, name)) return;
+  }
+  await call<boolean>(pageModelMenu, SEL, false).catch(() => false);
+  throw new Error(name ? `Venice no tiene el modelo « ${name} ».` : "Venice no muestra « Más modelos ».");
 }
 
 /** Escribe el texto en el chat de Venice, lo envía y espera a que Venice lo acepte. */

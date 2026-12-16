@@ -20,7 +20,7 @@ export function renderWelcome() {
   // Modo web: sin pantalla de carpeta ni de clave; se escribe directamente a Venice.
   if (isWebMode()) {
     el.messages.innerHTML = `<div class="welcome"><h2>Venice</h2>
-      <p>Escribe abajo: el mensaje va al chat de Venice de la izquierda y su respuesta aparece aquí.</p>
+      <p>Escribe abajo y elige el modelo: Venice responde aquí. El botón « Venice » de arriba enseña su página.</p>
       <p class="muted small">Sin clave de API ni consumo: usa tu sesión de venice.ai.</p>
     </div>`;
     return;

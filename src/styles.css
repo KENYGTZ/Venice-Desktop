@@ -114,6 +114,9 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 #app.web-mode #prompt-select,
 #app.web-mode #effort-select,
 #app.web-mode #compare-select { display: none !important; }
+/* Selector de modelos de Venice: solo en modo web. */
+#app:not(.web-mode) #web-model { display: none !important; }
+.web-model { max-width: 220px; color: var(--text); cursor: pointer; }
 /* Barra lateral oculta con la vista abierta: fuera del flujo, para no tapar el divisor. */
 #app.sidebar-hidden #venice-zone:not([hidden]) ~ #sidebar { display: none; }
 

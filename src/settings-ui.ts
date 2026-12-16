@@ -7,6 +7,7 @@ import { $, defaultModelFor, el, errMsg, state, uid } from "./state";
 import { applyTheme, autoModel, copy, fillModelSelect, fillTopModelSelect, loadModels, toast } from "./ui";
 import { newChat, refreshConvs, renderSidebar } from "./sidebar";
 import { applyAppMode, isWebMode } from "./app-mode";
+import { refreshWebModels } from "./web-models";
 import { renderChrome } from "./chrome";
 import { renderWelcome } from "./thread";
 import { refreshPlan, renderAnalytics, renderPlanPanel } from "./plan";
@@ -711,6 +712,7 @@ $("#settings-form").addEventListener("submit", async (e) => {
       applyAppMode();
       if (isWebMode()) state.mode = "code";
       newChat();
+      void refreshWebModels();
     }
   } catch (err) {
     s.error.textContent = errMsg(err);
