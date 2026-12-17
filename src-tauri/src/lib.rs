@@ -378,6 +378,74 @@ fn capture_screen() -> CmdResult<String> {
     Ok(b64)
 }
 
+/// Una acción de escritorio que Venice propone (control de pantalla).
+#[derive(serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct DesktopAction {
+    kind: String,
+    x: Option<i32>,
+    y: Option<i32>,
+    text: Option<String>,
+}
+
+/// Escapa un texto para SendKeys (+^%~(){}[] tienen significado especial).
+fn sendkeys_escape(s: &str) -> String {
+    let mut out = String::new();
+    for c in s.chars() {
+        match c {
+            '+' | '^' | '%' | '~' | '(' | ')' | '{' | '}' | '[' | ']' => {
+                out.push('{');
+                out.push(c);
+                out.push('}');
+            }
+            '\n' => out.push_str("{ENTER}"),
+            _ => out.push(c),
+        }
+    }
+    out
+}
+
+/// Ejecuta una acción de ratón/teclado en el escritorio (Windows, user32 + SendKeys).
+/// La UI solo la invoca tras tu aprobación explícita (control de pantalla con freno).
+#[tauri::command]
+fn desktop_action(action: DesktopAction) -> CmdResult<()> {
+    const HEADER: &str = r#"Add-Type -AssemblyName System.Windows.Forms; Add-Type 'using System;using System.Runtime.InteropServices;public class U{[DllImport("user32.dll")]public static extern bool SetCursorPos(int x,int y);[DllImport("user32.dll")]public static extern void mouse_event(uint f,uint x,uint y,uint d,int e);}';"#;
+    let body = match action.kind.as_str() {
+        "move" => format!("[U]::SetCursorPos({},{})", action.x.ok_or("falta x")?, action.y.ok_or("falta y")?),
+        "click" | "double_click" | "right_click" => {
+            let x = action.x.ok_or("falta x")?;
+            let y = action.y.ok_or("falta y")?;
+            let (down, up) = if action.kind == "right_click" { ("0x08", "0x10") } else { ("0x02", "0x04") };
+            let once = format!("[U]::mouse_event({down},0,0,0,0);[U]::mouse_event({up},0,0,0,0);");
+            let clicks = if action.kind == "double_click" {
+                format!("{once}Start-Sleep -Milliseconds 60;{once}")
+            } else {
+                once
+            };
+            format!("[U]::SetCursorPos({x},{y});Start-Sleep -Milliseconds 120;{clicks}")
+        }
+        "type" => {
+            let t = action.text.ok_or("falta el texto")?;
+            format!("[System.Windows.Forms.SendKeys]::SendWait('{}')", sendkeys_escape(&t).replace('\'', "''"))
+        }
+        "key" => {
+            let k = action.text.ok_or("falta la tecla")?;
+            format!("[System.Windows.Forms.SendKeys]::SendWait('{}')", k.replace('\'', "''"))
+        }
+        other => return Err(format!("acción desconocida: {other}")),
+    };
+    let script = format!("{HEADER}{body}");
+    let out = std::process::Command::new("powershell")
+        .args(["-NoProfile", "-NonInteractive", "-Command", &script])
+        .output()
+        .map_err(|e| format!("No pude ejecutar la acción: {e}"))?;
+    if !out.status.success() {
+        return Err(format!("La acción falló: {}", String::from_utf8_lossy(&out.stderr)));
+    }
+    Ok(())
+}
+
+
 #[tauri::command]
 async fn chat_stream(
     app: AppHandle,
@@ -1236,6 +1304,7 @@ pub fn run() {
             export_conversation,
             data_dir,
             capture_screen,
+            desktop_action,
             chat_stream,
             export_backup,
             import_backup,

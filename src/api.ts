@@ -508,6 +508,13 @@ export interface GitCommit {
 /** Jour → modèle → [entrée, sortie, requêtes, entrée lue en cache, entrée écrite en cache]. */
 export type UsageLog = Record<string, Record<string, number[]>>;
 
+export interface DesktopAction {
+  kind: "move" | "click" | "double_click" | "right_click" | "type" | "key";
+  x?: number;
+  y?: number;
+  text?: string;
+}
+
 export const api = {
   keyStatus: () => invoke<KeyStatus>("api_key_status"),
   setKey: (key: string) => invoke<void>("set_api_key", { key }),
@@ -524,6 +531,8 @@ export const api = {
   dataDir: () => invoke<string>("data_dir"),
   /** Captura toda la pantalla y la devuelve en PNG base64 (para enseñársela a Venice). */
   captureScreen: () => invoke<string>("capture_screen"),
+  /** Ejecuta una acción de ratón/teclado en el escritorio (tras aprobación del usuario). */
+  desktopAction: (action: DesktopAction) => invoke<void>("desktop_action", { action }),
   /** Sauvegarde chiffrée de toutes les données ; null si annulé. */
   exportBackup: (passphrase: string) => invoke<number | null>("export_backup", { passphrase }),
   importBackup: (passphrase: string, withSettings: boolean) => invoke<ImportReport | null>("import_backup", { passphrase, withSettings }),

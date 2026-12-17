@@ -1020,3 +1020,21 @@ input[type=color] { width: 44px; height: 30px; padding: 0; border: 1px solid var
 /* Botón «enseñar pantalla a Venice»: solo en modo web (adjunta la captura a su chat). */
 #app:not(.web-mode) #screen-btn { display: none !important; }
 #screen-btn.capturing { opacity: 0.5; pointer-events: none; }
+
+/* Control de pantalla por Venice (fase 2, parte 2). */
+#app:not(.web-mode) #control-btn { display: none !important; }
+.sc-dialog { width: min(560px, 92vw); max-width: 92vw; border: none; border-radius: 14px; padding: 18px; background: var(--bg-elev); color: var(--fg); box-shadow: 0 20px 60px rgba(0,0,0,.4); }
+.sc-dialog::backdrop { background: rgba(0,0,0,.45); }
+.sc-hint { font-size: 13px; opacity: .8; margin: 6px 0 10px; line-height: 1.4; }
+#sc-goal { width: 100%; box-sizing: border-box; resize: vertical; border-radius: 10px; border: 1px solid var(--border, #3a3a3a); background: var(--bg); color: var(--fg); padding: 10px; font: inherit; }
+.sc-check { display: flex; align-items: center; gap: 8px; font-size: 13px; opacity: .85; margin-top: 10px; cursor: pointer; }
+.sc-log { margin: 12px 0; max-height: 44vh; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+.sc-log:empty { display: none; }
+.sc-item { font-size: 13px; line-height: 1.4; padding: 7px 10px; border-radius: 9px; background: color-mix(in srgb, var(--fg) 6%, transparent); }
+.sc-item.sc-muted { opacity: .6; background: transparent; padding: 2px 10px; }
+.sc-item.sc-reason { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.sc-item.sc-action-row { background: color-mix(in srgb, var(--accent) 20%, transparent); }
+.sc-item.sc-ok { color: #4caf50; }
+.sc-item.sc-err { background: color-mix(in srgb, #ff4444 22%, transparent); }
+.sc-item.sc-warn { background: color-mix(in srgb, #ffaa00 20%, transparent); }
+.sc-item small { opacity: .7; }

@@ -138,6 +138,9 @@
               <button type="button" id="screen-btn" class="icon-btn screen-btn" title="Enseñar mi pantalla a Venice (captura)">
                 <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2" /><path d="M8 21h8M12 17v4" /></svg>
               </button>
+              <button type="button" id="control-btn" class="icon-btn control-btn" title="Dejar que Venice controle la pantalla (con tu aprobación)">
+                <svg viewBox="0 0 24 24"><path d="M5 3l14 7-6 2-2 6z" /></svg>
+              </button>
               <button type="button" id="voice-btn" class="icon-btn voice-btn" title="Conversación por voz">
                 <svg viewBox="0 0 24 24"><path d="M3 14v-2a9 9 0 0 1 18 0v2" /><rect x="2" y="14" width="5" height="7" rx="2" /><rect x="17" y="14" width="5" height="7" rx="2" /></svg>
               </button>
@@ -712,6 +715,26 @@
       </form>
     </dialog>
 
+    <dialog id="screen-control" class="sc-dialog">
+      <div class="settings-head">
+        <h2>Venice controla la pantalla</h2>
+        <button type="button" id="sc-close" class="icon-btn" title="Cerrar">
+          <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+      </div>
+      <div id="sc-setup">
+        <p class="sc-hint">Escribe qué quieres que haga Venice en tu pantalla. Verás <b>cada acción antes</b> de que ocurra y tendrás que aprobarla. Puedes parar cuando quieras.</p>
+        <textarea id="sc-goal" rows="3" placeholder="Ej.: abre el Bloc de notas y escribe «hola»"></textarea>
+        <label class="sc-check"><input type="checkbox" id="sc-auto" /> Aprobar automáticamente, sin freno (con cuidado)</label>
+      </div>
+      <div id="sc-log" class="sc-log"></div>
+      <div class="dialog-actions">
+        <button type="button" id="sc-stop" class="btn-ghost" hidden>Parar</button>
+        <button type="button" id="sc-reject" class="btn-ghost" hidden>Rechazar</button>
+        <button type="button" id="sc-approve" class="btn-primary" hidden>Aprobar y ejecutar</button>
+        <button type="button" id="sc-start" class="btn-primary">Empezar</button>
+      </div>
+    </dialog>
     <dialog id="close-confirm">
       <form id="close-confirm-form">
         <div class="settings-head">
