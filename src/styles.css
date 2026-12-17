@@ -704,6 +704,13 @@ table.usage th { color: var(--muted); font-weight: 500; }
 #import-form { padding: 22px 24px; }
 #import-form h2 { margin: 0 0 12px; font-size: 20px; }
 #import-form label { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.import-drop { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 12px 0; padding: 22px; border: 2px dashed var(--border); border-radius: 14px; text-align: center; cursor: pointer; }
+.import-drop.over { border-color: var(--accent, #0f766e); background: var(--bg-hover); }
+.import-found { margin: 0 0 8px; padding: 0; list-style: none; max-height: 180px; overflow: auto; font-size: 13px; }
+.import-found li { display: flex; justify-content: space-between; gap: 10px; padding: 4px 8px; border-bottom: 1px solid var(--border); }
+.import-found li small { color: var(--muted); white-space: nowrap; }
+.import-found li.note { color: var(--danger, #b42318); }
+#import-paste summary { cursor: pointer; color: var(--muted); margin: 6px 0; }
 #import-text { width: 100%; resize: vertical; font-family: var(--mono, monospace); font-size: 12px; }
 .msg.imported details { border: 1px solid var(--border); border-radius: 12px; padding: 8px 12px; background: var(--bg-hover); }
 .msg.imported summary { cursor: pointer; color: var(--muted); }

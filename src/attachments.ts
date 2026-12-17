@@ -141,7 +141,8 @@ el.input.addEventListener("paste", (e) => {
 });
 
 let dragDepth = 0;
-const hasFiles = (e: DragEvent) => e.dataTransfer?.types.includes("Files");
+// Con la ventana « Importar conversación » abierta, los archivos son para ella (web-import.ts).
+const hasFiles = (e: DragEvent) => !!e.dataTransfer?.types.includes("Files") && !document.querySelector("#import-dialog[open]");
 window.addEventListener("dragenter", (e) => {
   if (!hasFiles(e)) return;
   dragDepth++;

@@ -661,9 +661,19 @@
           <h2>Importar conversación</h2>
         </div>
         <fieldset>
-          <p class="muted small">En Opera (o donde tengas el chat) abre la conversación de Venice, pulsa Ctrl+A y Ctrl+C, y pégala aquí con Ctrl+V. Venice la recibirá como contexto en tu primer mensaje, junto con las instrucciones para usar código en tu PC.</p>
-          <label>Título <input id="import-title" type="text" placeholder="Por ejemplo: Juego en Godot" /></label>
-          <label>Conversación <textarea id="import-text" rows="14" spellcheck="false" placeholder="Pega aquí el chat copiado…"></textarea></label>
+          <p class="muted small">Pasa archivos de chats (o pega el texto de un chat). Cada conversación se guarda en la app y Venice la recibe como contexto en tu primer mensaje, junto con las instrucciones para usar código en tu PC.</p>
+          <div id="import-drop" class="import-drop" tabindex="0">
+            <strong>Arrastra aquí tus archivos</strong>
+            <span class="muted small">o <button type="button" class="btn-ghost sm" id="import-pick">Elegir archivos…</button></span>
+            <span class="muted small">.txt · .md · .json · .html · .zip (también la copia de seguridad de Venice) · varios a la vez</span>
+            <input id="import-files" type="file" multiple accept=".txt,.md,.markdown,.json,.html,.htm,.zip,.log,.csv" hidden />
+          </div>
+          <ul id="import-found" class="import-found" hidden></ul>
+          <details id="import-paste">
+            <summary>…o pega el texto de un chat</summary>
+            <label>Título <input id="import-title" type="text" placeholder="Por ejemplo: Juego en Godot" /></label>
+            <label>Conversación <textarea id="import-text" rows="10" spellcheck="false" placeholder="En Opera abre el chat, pulsa Ctrl+A y Ctrl+C, y pégalo aquí con Ctrl+V…"></textarea></label>
+          </details>
           <p class="muted small" id="import-count"></p>
         </fieldset>
         <div class="dialog-actions">
