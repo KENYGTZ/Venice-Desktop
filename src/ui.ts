@@ -24,7 +24,7 @@ export async function copy(text: string, btn?: HTMLElement) {
   await navigator.clipboard.writeText(text);
   if (btn) {
     const old = btn.innerHTML;
-    btn.textContent = "Copié";
+    btn.textContent = "Copiado";
     setTimeout(() => (btn.innerHTML = old), 1200);
   }
 }
@@ -90,30 +90,30 @@ export function autoModel(kind: "chat" | "code" | "image" | "edit" | "video" | "
 export function modelLabel(m: ModelInfo): string {
   const tags = [
     m.e2ee ? "🔐 E2EE" : "",
-    m.privacy === "anonymized" ? "◐ anonymisé" : "",
+    m.privacy === "anonymized" ? "◐ anonimizado" : "",
     m.vision ? "vision" : "",
     m.reasoning ? "raisonnement" : "",
-    m.uncensored ? "non censuré" : "",
-    m.beta ? "bêta" : "",
+    m.uncensored ? "sin censura" : "",
+    m.beta ? "beta" : "",
   ].filter(Boolean);
   return `${m.name || m.id}${tags.length ? ` · ${tags.join(" · ")}` : ""}`;
 }
 
 export function modelTitle(m: ModelInfo | undefined): string {
-  if (!m) return "Modèle";
+  if (!m) return "Modelo";
   const lines = [
     `${m.name || m.id} (${m.id})`,
     m.privacy === "private"
-      ? "🔒 Privé : exécuté par Venice, aucune conservation des requêtes"
+      ? "🔒 Privado: ejecutado por Venice, sin conservar las solicitudes"
       : m.privacy === "anonymized"
-        ? "◐ Anonymisé : modèle d'un fournisseur tiers, requêtes transmises sans votre identité"
+        ? "◐ Anonimizado: modelo de un proveedor externo, solicitudes transmitidas sin tu identidad"
         : "",
-    m.e2ee ? "🔐 Chiffré de bout en bout : seule l'enclave (TEE attestée) peut lire vos messages ; sans outils ni recherche web" : "",
-    m.maxContextLength ? `Contexte : ${m.maxContextLength.toLocaleString("fr-FR")} tokens` : "",
-    m.price ? `Tarif : ${m.price[0]} $ / ${m.price[1]} $ par million de tokens (entrée / sortie)` : "",
-    m.pricing?.cacheInput != null ? `Entrée lue en cache : ${m.pricing.cacheInput} $ par million de tokens` : "",
-    m.pricing?.extended ? `Au-delà de ${m.pricing.extended.threshold.toLocaleString("fr-FR")} tokens d'entrée : ${m.pricing.extended.input} $ / ${m.pricing.extended.output} $` : "",
-    m.imagePrice ? `Tarif : ${m.imagePrice} $ par image` : "",
+    m.e2ee ? "🔐 Cifrado de extremo a extremo: solo el enclave (TEE con atestación) puede leer tus mensajes; sin herramientas ni búsqueda web" : "",
+    m.maxContextLength ? `Contexte : ${m.maxContextLength.toLocaleString("es-ES")} tokens` : "",
+    m.price ? `Tarifa: ${m.price[0]} $ / ${m.price[1]} $ por millón de tokens (entrada / salida)` : "",
+    m.pricing?.cacheInput != null ? `Entrada leída en caché: ${m.pricing.cacheInput} $ por millón de tokens` : "",
+    m.pricing?.extended ? `Por encima de ${m.pricing.extended.threshold.toLocaleString("es-ES")} tokens de entrada: ${m.pricing.extended.input} $ / ${m.pricing.extended.output} $` : "",
+    m.imagePrice ? `Tarifa: ${m.imagePrice} $ par image` : "",
     m.description ?? "",
   ];
   return lines.filter(Boolean).join("\n");
@@ -152,7 +152,7 @@ export function fillModelSelect(select: HTMLSelectElement, value: string, { auto
       options.unshift(`<option value="${escapeHtml(extra)}">${escapeHtml(known ? modelLabel(known) : extra)}</option>`);
     }
   }
-  if (auto) options.unshift('<option value="">Automatique (modèle recommandé par Venice)</option>');
+  if (auto) options.unshift('<option value="">Automático (modelo recomendado por Venice)</option>');
   select.innerHTML = options.join("");
   select.value = value;
   select.title = modelTitle(source.find((m) => m.id === select.value));
@@ -191,7 +191,7 @@ export async function loadModels() {
       if (p) modelPricing.set(m.id, p);
     }
   } else {
-    toast(`Liste des modèles indisponible : ${errMsg(text.reason)}`, true);
+    toast(`Lista de modelos no disponible: ${errMsg(text.reason)}`, true);
   }
   if (image.status === "fulfilled") state.imageModels = image.value;
   if (edit.status === "fulfilled") state.editModels = edit.value;

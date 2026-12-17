@@ -15,8 +15,8 @@ const MEDIA_RE = /\.(mp3|wav|m4a|aac|ogg|oga|opus|flac|webm|mp4|mov|mkv)$/i;
 export function renderAttachments() {
   const { images, files } = state.pending;
   el.attachments.innerHTML =
-    images.map((src, i) => `<span class="att img"><img src="${src}" alt="" /><button type="button" data-rm="img:${i}" title="Retirer">×</button></span>`).join("") +
-    files.map((f, i) => `<span class="att chip">${icons.file}${escapeHtml(f.name)}<button type="button" data-rm="file:${i}" title="Retirer">×</button></span>`).join("");
+    images.map((src, i) => `<span class="att img"><img src="${src}" alt="" /><button type="button" data-rm="img:${i}" title="Quitar">×</button></span>`).join("") +
+    files.map((f, i) => `<span class="att chip">${icons.file}${escapeHtml(f.name)}<button type="button" data-rm="file:${i}" title="Quitar">×</button></span>`).join("");
 }
 
 el.attachments.addEventListener("click", (e) => {
@@ -62,7 +62,7 @@ async function addPdf(file: File) {
   try {
     const b64 = (await readAsDataUrl(file)).split(",")[1];
     const { text } = await api.processDocument(b64);
-    if (!text.trim()) throw new Error("aucun texte extrait");
+    if (!text.trim()) throw new Error("no se extrajo texto");
     placeholder.name = file.name;
     placeholder.text = text;
   } catch (e) {
@@ -115,7 +115,7 @@ async function addFiles(list: Iterable<File>) {
       }
       const buf = new Uint8Array(await file.arrayBuffer());
       if (buf.subarray(0, 8000).includes(0)) {
-        toast(`${file.name} : format non pris en charge (images, PDF, audio, vidéo et fichiers texte)`, true);
+        toast(`${file.name}: formato no admitido (imágenes, PDF, audio, vídeo y archivos de texto)`, true);
         continue;
       }
       state.pending.files.push({ name: file.name, text: new TextDecoder().decode(buf) });

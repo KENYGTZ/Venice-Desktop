@@ -47,7 +47,7 @@ export function workspaceLabel(ws: string): { name: string; detail: string; remo
   const r = parseRemote(ws);
   if (r) {
     const base = r.path.split("/").filter(Boolean).pop() ?? "/";
-    const host = r.host?.label ?? "serveur supprimé";
+    const host = r.host?.label ?? "servidor eliminado";
     return { name: `${host} : ${base}`, detail: `${r.host?.host ?? "?"}:${r.path}`, remote: true };
   }
   // Préfixe interne `\\?\` enregistré par d'anciennes versions sous Windows.
@@ -77,12 +77,12 @@ function renderList() {
         (h) => `<button type="button" class="ssh-host${current?.id === h.id ? " active" : ""}" data-host="${escapeHtml(h.id)}">
           <strong>${escapeHtml(h.label)}</strong><small>${escapeHtml(h.user ? `${h.user}@` : "")}${escapeHtml(h.host)}${h.port ? `:${h.port}` : ""}</small></button>`,
       )
-      .join("") || '<p class="muted small">Aucun serveur enregistré.</p>';
+      .join("") || '<p class="muted small">Ningún servidor guardado.</p>';
 }
 
 function select(h: SshHost | null) {
   current = h;
-  $("#ssh-title").textContent = h ? h.label : "Nouveau serveur";
+  $("#ssh-title").textContent = h ? h.label : "Nuevo servidor";
   f.label().value = h?.label ?? "";
   f.host().value = h?.host ?? "";
   f.user().value = h?.user ?? "";
@@ -91,7 +91,7 @@ function select(h: SshHost | null) {
   f.auth().value = h?.auth === "password" ? "password" : "key";
   f.password().value = "";
   f.savePassword().checked = true;
-  $("#ssh-password-status").textContent = h?.hasPassword ? "✓ Mot de passe enregistré : laissez le champ vide pour le conserver." : "";
+  $("#ssh-password-status").textContent = h?.hasPassword ? "✓ Contraseña guardada: deja el campo vacío para conservarla." : "";
   renderAuth();
   $("#ssh-delete").hidden = !h;
   $("#ssh-result").innerHTML = "";
@@ -128,9 +128,9 @@ async function connect() {
     if (res.needsTrust) {
       const fps = res.fingerprints.length
         ? `<ul class="fps">${res.fingerprints.map((x) => `<li><code>${escapeHtml(x)}</code></li>`).join("")}</ul>`
-        : "<p>Empreinte non récupérable directement (rebond ProxyJump ?) : elle sera enregistrée à la première connexion.</p>";
+        : "<p>Huella no recuperable directamente (¿salto ProxyJump?): se guardará en la primera conexión.</p>";
       showResult(
-        `<strong>Hôte inconnu.</strong> Vérifiez que l'empreinte correspond à celle du serveur (<code>ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub</code> sur le serveur) avant de lui faire confiance.${fps}
+        `<strong>Host desconocido.</strong> Verifica que la huella coincide con la del servidor (<code>ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub</code> en el servidor) antes de confiar en él.${fps}
          <div class="row end"><button type="button" class="btn-primary sm" id="ssh-trust">Faire confiance et continuer</button></div>`,
         "warn",
       );
@@ -144,10 +144,10 @@ async function connect() {
       });
       return;
     }
-    if (!res.ok) return showResult(escapeHtml(res.error ?? "Échec de la connexion"), "error");
+    if (!res.ok) return showResult(escapeHtml(res.error ?? "Error de conexión"), "error");
     // Connexion réussie : on enregistre le serveur (avec le système détecté).
     const saved = await api.sshSaveHost({ ...host, system: res.system });
-    await storePassword(saved, typed).catch((e) => notify(`Mot de passe non enregistré : ${errMsg(e)}`, true));
+    await storePassword(saved, typed).catch((e) => notify(`Contraseña no guardada: ${errMsg(e)}`, true));
     f.password().value = "";
     await loadHosts();
     current = hosts.find((h) => h.id === saved.id) ?? saved;
@@ -155,7 +155,7 @@ async function connect() {
     $("#ssh-title").textContent = saved.label;
     $("#ssh-delete").hidden = false;
     showResult(
-      `✓ Connecté en tant que <strong>${escapeHtml(res.user ?? "?")}</strong> — ${escapeHtml(res.system ?? "système inconnu")}${
+      `✓ Conectado como <strong>${escapeHtml(res.user ?? "?")}</strong> — ${escapeHtml(res.system ?? "sistema desconocido")}${
         res.git ? ` — ${escapeHtml(res.git)}` : " — <em>git absent sur le serveur</em>"
       }`,
       "ok",
@@ -179,7 +179,7 @@ async function browse(path: string) {
     box.innerHTML =
       up +
       (l.dirs.map((d) => `<button type="button" class="ssh-dir" data-dir="${escapeHtml(d)}">📁 ${escapeHtml(d)}</button>`).join("") ||
-        '<p class="muted small">Aucun sous-dossier.</p>');
+        '<p class="muted small">Sin subcarpetas.</p>');
   } catch (e) {
     box.innerHTML = `<p class="error">${escapeHtml(errMsg(e))}</p>`;
   }
@@ -187,7 +187,7 @@ async function browse(path: string) {
 
 export function openSshDialog(pick?: (workspace: string) => void) {
   onPick = pick ?? null;
-  $("#ssh-open").textContent = pick ? "Choisir ce dossier" : "Ouvrir ce dossier";
+  $("#ssh-open").textContent = pick ? "Elegir esta carpeta" : "Abrir esta carpeta";
   select(hosts[0] ?? null);
   dlg().showModal();
 }
@@ -220,7 +220,7 @@ export function initSshUi(opts: { onOpen: (ws: string) => void; toast: (msg: str
       btn.textContent = "Confirmer la suppression";
       setTimeout(() => {
         btn.classList.remove("confirm");
-        btn.textContent = "Supprimer";
+        btn.textContent = "Eliminar";
       }, 3000);
       return;
     }
@@ -289,7 +289,7 @@ function answerPrompt(answer: string | null) {
     loadHosts().then(() => {
       if (current?.id !== p.hostId) return;
       current = hosts.find((h) => h.id === p.hostId) ?? current;
-      $("#ssh-password-status").textContent = "✓ Mot de passe enregistré : laissez le champ vide pour le conserver.";
+      $("#ssh-password-status").textContent = "✓ Contraseña guardada: deja el campo vacío para conservarla.";
     });
   }
   setTimeout(nextPrompt, 50);

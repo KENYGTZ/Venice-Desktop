@@ -24,7 +24,7 @@ let refreshTimer = 0;
 const panel = () => $("#git-panel");
 export const isGitPanelOpen = () => !panel().hidden;
 
-const LABEL: Record<string, string> = { M: "modifié", A: "ajouté", D: "supprimé", R: "renommé", C: "copié", U: "conflit", "?": "nouveau", T: "type modifié" };
+const LABEL: Record<string, string> = { M: "modificado", A: "añadido", D: "eliminado", R: "renombrado", C: "copiado", U: "conflicto", "?": "nuevo", T: "tipo cambiado" };
 
 const staged = (f: GitFile) => f.index !== " " && f.index !== "?";
 const unstaged = (f: GitFile) => f.worktree !== " " || f.index === "?";
@@ -39,7 +39,7 @@ function renderBadge() {
   if (!status) {
     span.textContent = "git";
   } else if (!status.isRepo) {
-    span.textContent = "pas de dépôt";
+    span.textContent = "sin repositorio";
   } else {
     const n = status.files.length;
     const sync = `${status.ahead ? ` ↑${status.ahead}` : ""}${status.behind ? ` ↓${status.behind}` : ""}`;
@@ -53,9 +53,9 @@ function fileRow(f: GitFile, inIndex: boolean): string {
   const name = f.path.split("/").pop() ?? f.path;
   const dir = f.path.slice(0, f.path.length - name.length);
   const actions = inIndex
-    ? `<button class="icon-btn sm" data-git="unstage" title="Retirer de l'index">−</button>`
-    : `<button class="icon-btn sm" data-git="discard" title="Annuler les modifications (cliquer deux fois)">↺</button>
-       <button class="icon-btn sm" data-git="stage" title="Indexer">+</button>`;
+    ? `<button class="icon-btn sm" data-git="unstage" title="Quitar del índice">−</button>`
+    : `<button class="icon-btn sm" data-git="discard" title="Descartar los cambios (haz doble clic)">↺</button>
+       <button class="icon-btn sm" data-git="stage" title="Indexar">+</button>`;
   return `<div class="git-file" data-path="${escapeHtml(f.path)}" data-staged="${inIndex}" data-untracked="${untracked(f)}" title="${escapeHtml(f.origPath ? `${f.origPath} → ${f.path}` : f.path)}">
     <span class="git-code c-${escapeHtml(code === "?" ? "N" : code)}" title="${LABEL[code] ?? code}">${code === "?" ? "N" : escapeHtml(code)}</span>
     <span class="git-name">${escapeHtml(name)} <small>${escapeHtml(dir)}</small></span>
@@ -67,11 +67,11 @@ function render() {
   renderBadge();
   const body = $("#git-body");
   if (!status) {
-    body.innerHTML = '<p class="muted small"><span class="spinner"></span> Chargement…</p>';
+    body.innerHTML = '<p class="muted small"><span class="spinner"></span> Cargando…</p>';
     return;
   }
   if (!status.isRepo) {
-    body.innerHTML = `<div class="git-empty"><p>Ce dossier n'est pas un dépôt git.</p><button class="btn-primary sm" data-git="init">Initialiser un dépôt</button></div>`;
+    body.innerHTML = `<div class="git-empty"><p>Esta carpeta no es un repositorio git.</p><button class="btn-primary sm" data-git="init">Inicializar un repositorio</button></div>`;
     $(".git-sync").hidden = true;
     $(".git-commit").hidden = true;
     $("#git-history").hidden = true;
@@ -82,17 +82,17 @@ function render() {
   $("#git-history").hidden = false;
   $("#git-ahead").textContent = status.ahead ? `↑${status.ahead}` : "";
   $("#git-behind").textContent = status.behind ? `↓${status.behind}` : "";
-  $("#git-upstream").textContent = status.upstream ? `→ ${status.upstream}` : "aucune branche distante suivie";
+  $("#git-upstream").textContent = status.upstream ? `→ ${status.upstream}` : "ninguna rama remota seguida";
   const inIndex = status.files.filter(staged);
   const changes = status.files.filter(unstaged);
   const section = (title: string, files: GitFile[], idx: boolean, all: string) =>
     files.length
       ? `<div class="git-section"><div class="git-section-head"><span>${title} <small>${files.length}</small></span>
-           <button class="btn-ghost sm" data-git="${all}">${idx ? "Tout retirer" : "Tout indexer"}</button></div>
+           <button class="btn-ghost sm" data-git="${all}">${idx ? "Quitar todo" : "Indexar todo"}</button></div>
            ${files.map((f) => fileRow(f, idx)).join("")}</div>`
       : "";
   body.innerHTML =
-    section("Indexés", inIndex, true, "unstage-all") + section("Modifications", changes, false, "stage-all") ||
+    section("Indexados", inIndex, true, "unstage-all") + section("Modifications", changes, false, "stage-all") ||
     '<p class="muted small git-clean">✓ Arbre de travail propre.</p>';
 }
 
@@ -137,7 +137,7 @@ async function loadBranches(ws: string) {
     const cur = status?.branch ?? "";
     const opts = [...new Set([cur, ...list].filter(Boolean))];
     sel.innerHTML =
-      opts.map((b) => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join("") + '<option value="__new__">+ Nouvelle branche…</option>';
+      opts.map((b) => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join("") + '<option value="__new__">+ Nueva rama…</option>';
     sel.value = cur;
   } catch {
     sel.innerHTML = "";
@@ -152,7 +152,7 @@ async function loadLog(ws: string) {
         .map(
           (c) => `<li><code>${escapeHtml(c.hash)}</code> ${escapeHtml(c.subject)} <small>${escapeHtml(c.author)}, ${escapeHtml(c.date)}</small></li>`,
         )
-        .join("") || '<li class="muted">Aucun commit.</li>';
+        .join("") || '<li class="muted">Sin commits.</li>';
   } catch (e) {
     $("#git-log").innerHTML = `<li class="error">${escapeHtml(errMsg(e))}</li>`;
   }
@@ -179,10 +179,10 @@ async function showDiff(path: string, isStaged: boolean, isUntracked: boolean) {
   if (!ws) return;
   const box = $("#git-diff");
   box.hidden = false;
-  box.innerHTML = `<div class="git-diff-head"><code>${escapeHtml(path)}</code>${isStaged ? " <small>(indexé)</small>" : ""}<button class="icon-btn sm" data-git="close-diff">×</button></div><p class="muted small"><span class="spinner"></span></p>`;
+  box.innerHTML = `<div class="git-diff-head"><code>${escapeHtml(path)}</code>${isStaged ? " <small>(indexado)</small>" : ""}<button class="icon-btn sm" data-git="close-diff">×</button></div><p class="muted small"><span class="spinner"></span></p>`;
   try {
     const d = await api.gitDiff(ws, path, isStaged, isUntracked);
-    box.querySelector("p")!.outerHTML = d.trim() ? diffHtml(d) : '<p class="muted small">Aucune différence textuelle (fichier binaire ou mode modifié).</p>';
+    box.querySelector("p")!.outerHTML = d.trim() ? diffHtml(d) : '<p class="muted small">Sin diferencias de texto (archivo binario o modo cambiado).</p>';
   } catch (e) {
     box.querySelector("p")!.outerHTML = `<p class="error small">${escapeHtml(errMsg(e))}</p>`;
   }
@@ -195,11 +195,11 @@ async function generateMessage() {
   const area = $<HTMLTextAreaElement>("#git-message");
   const hasStaged = status.files.some(staged);
   btn.disabled = true;
-  btn.textContent = "Rédaction…";
+  btn.textContent = "Redactando…";
   try {
     let diff = await api.gitDiff(ws, null, hasStaged, false);
-    if (!diff.trim()) throw new Error("rien à décrire (aucune modification suivie)");
-    if (diff.length > 40000) diff = `${diff.slice(0, 40000)}\n[… diff tronqué]`;
+    if (!diff.trim()) throw new Error("nada que describir (ningún cambio seguido)");
+    if (diff.length > 40000) diff = `${diff.slice(0, 40000)}\n[… diff truncado]`;
     const history = (await api.gitLog(ws, 8).catch(() => [])).map((c) => `- ${c.subject}`).join("\n");
     const model = deps.model();
     area.value = "";
@@ -215,11 +215,11 @@ async function generateMessage() {
           {
             role: "system",
             content:
-              "Tu rédiges des messages de commit git. Réponds UNIQUEMENT par le message, sans bloc de code ni commentaire : " +
-              "une ligne de titre de 72 caractères maximum, à l'impératif, au format Conventional Commits (feat:, fix:, refactor:, docs:, chore:…), " +
-              "puis si utile une ligne vide et un court corps expliquant le pourquoi. Utilise la langue des commits précédents (français par défaut).",
+              "Redactas mensajes de commit git. Responde ÚNICAMENTE con el mensaje, sin bloque de código ni comentario: " +
+              "una línea de título de 72 caracteres máximo, en imperativo, en formato Conventional Commits (feat:, fix:, refactor:, docs:, chore:…), " +
+              "luego, si es útil, una línea vacía y un cuerpo breve explicando el porqué. Usa el idioma de los commits anteriores (español por defecto).",
           },
-          { role: "user", content: `Commits précédents :\n${history || "(aucun)"}\n\nDiff ${hasStaged ? "indexé" : "de l'arbre de travail"} :\n${diff}` },
+          { role: "user", content: `Commits anteriores:\n${history || "(ninguno)"}\n\nDiff ${hasStaged ? "indexado" : "del árbol de trabajo"} :\n${diff}` },
         ],
       },
       (ev) => {
@@ -232,12 +232,12 @@ async function generateMessage() {
       },
     );
     area.value = text.replace(/^```\w*\n?|```\s*$/g, "").trim();
-    if (!hasStaged) deps.toast("Aucun fichier indexé : le message décrit toutes les modifications. Indexez-les avant de committer.");
+    if (!hasStaged) deps.toast("Ningún archivo indexado: el mensaje describe todos los cambios. Indéxalos antes de hacer commit.");
   } catch (e) {
-    deps.toast(`Génération impossible : ${errMsg(e)}`, true);
+    deps.toast(`No se pudo generar: ${errMsg(e)}`, true);
   } finally {
     btn.disabled = false;
-    btn.textContent = "✨ Générer";
+    btn.textContent = "✨ Generar";
   }
 }
 
@@ -261,14 +261,14 @@ export function initGitUi(d: Deps) {
     if (syncBtn) {
       const action = syncBtn.dataset.gitSync as "push" | "pull" | "fetch";
       const label = { push: "Push", pull: "Pull", fetch: "Fetch" }[action];
-      return op(label, () => api.gitSync(ws, action), `${label} terminé`);
+      return op(label, () => api.gitSync(ws, action), `${label} terminado`);
     }
     const act = t.closest<HTMLElement>("[data-git]")?.dataset.git;
     const row = t.closest<HTMLElement>(".git-file");
     const path = row?.dataset.path;
     switch (act) {
       case "init":
-        return op("Initialisation", () => api.gitInit(ws), "Dépôt initialisé");
+        return op("Initialisation", () => api.gitInit(ws), "Repositorio inicializado");
       case "stage":
         return path && op("Indexation", () => api.gitStage(ws, [path]));
       case "unstage":
@@ -284,12 +284,12 @@ export function initGitUi(d: Deps) {
         const btn = t.closest<HTMLElement>("[data-git]")!;
         if (!btn.classList.contains("confirm")) {
           btn.classList.add("confirm");
-          btn.title = "Cliquer à nouveau : les modifications seront perdues";
+          btn.title = "Haz clic otra vez: los cambios se perderán";
           setTimeout(() => btn.classList.remove("confirm"), 3000);
           return;
         }
         const isUntracked = row?.dataset.untracked === "true";
-        return path && op("Annulation", () => api.gitDiscard(ws, isUntracked ? [] : [path], isUntracked ? [path] : []), "Modifications annulées");
+        return path && op("Annulation", () => api.gitDiscard(ws, isUntracked ? [] : [path], isUntracked ? [path] : []), "Cambios descartados");
       }
     }
     if (row && path && !t.closest("button")) {
@@ -310,7 +310,7 @@ export function initGitUi(d: Deps) {
       input.focus();
       return;
     }
-    return op("Changement de branche", () => api.gitCheckout(ws, sel.value, false), `Branche ${sel.value}`);
+    return op("Cambio de rama", () => api.gitCheckout(ws, sel.value, false), `Rama ${sel.value}`);
   });
 
   const newBranch = $<HTMLInputElement>("#git-new-branch");
@@ -326,7 +326,7 @@ export function initGitUi(d: Deps) {
     } else if (e.key === "Enter" && ws && newBranch.value.trim()) {
       const name = newBranch.value.trim();
       closeNewBranch();
-      op("Création de branche", () => api.gitCheckout(ws, name, true), `Branche ${name} créée`);
+      op("Creación de rama", () => api.gitCheckout(ws, name, true), `Rama ${name} creada`);
     }
   });
   newBranch.addEventListener("blur", () => {
@@ -340,8 +340,8 @@ export function initGitUi(d: Deps) {
   $("#git-commit").addEventListener("click", () => {
     const ws = deps.workspace();
     const area = $<HTMLTextAreaElement>("#git-message");
-    if (!ws || !area.value.trim()) return deps.toast("Écrivez ou générez un message de commit.", true);
-    if (!status?.files.some(staged)) return deps.toast("Aucun fichier indexé : utilisez « + » ou « Tout indexer ».", true);
+    if (!ws || !area.value.trim()) return deps.toast("Escribe o genera un mensaje de commit.", true);
+    if (!status?.files.some(staged)) return deps.toast("Ningún archivo indexado: usa «+» o «Indexar todo».", true);
     return op(
       "Commit",
       async () => {
@@ -349,7 +349,7 @@ export function initGitUi(d: Deps) {
         area.value = "";
         return res;
       },
-      "Commit créé",
+      "Commit creado",
     );
   });
 }

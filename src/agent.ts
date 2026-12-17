@@ -5,7 +5,7 @@ import { isWebMode } from "./app-mode";
 import { escapeHtml } from "./markdown";
 
 const today = () =>
-  new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  new Date().toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 
 export interface Platform {
   os: string;
@@ -37,8 +37,8 @@ How to work:
 
 const WEB_PROMPT = (native: boolean) =>
   (native
-    ? `La recherche web est activée : les résultats pertinents te sont fournis automatiquement. Tu disposes aussi de l'outil fetch_url pour lire une page en détail. `
-    : `Tu disposes des outils web_search (recherche sur le web) et fetch_url (lecture d'une page). Utilise-les pour toute information récente, chiffrée ou dont tu n'es pas sûr. `) +
+    ? `La búsqueda web está activada: los resultados relevantes se te proporcionan automáticamente. También dispones de la herramienta fetch_url para leer una página en detalle. `
+    : `Dispones de las herramientas web_search (búsqueda en la web) y fetch_url (lectura de una página). Úsalas para cualquier información reciente, cifrada o de la que no estés seguro. `) +
   `Cite tes sources. Date du jour : ${today()}.`;
 
 const SYSTEM_ACCESS_PROMPT = `System access is enabled for this session: list_files, read_file, search_files, write_file and edit_file also accept ABSOLUTE paths outside the project root (e.g. /etc/fail2ban/jail.local), on the same machine as the project. The user approves every change outside the project.
@@ -53,7 +53,7 @@ export interface PromptExtras {
   project?: Project | null;
   /** Fichiers de référence préparés (extraits pertinents pour les gros projets). */
   projectFiles?: string;
-  /** Recherche web intégrée à l'API (pas d'outil web_search). */
+  /** Búsqueda web intégrée à l'API (pas d'outil web_search). */
   nativeSearch?: boolean;
 }
 
@@ -68,12 +68,12 @@ export function instructionsPrompt(files: InstructionFile[]): string {
  * pour les gros projets). À défaut, les fichiers sont joints en entier.
  */
 export function projectPrompt(p: Project, files?: string): string {
-  const parts = [`Cette conversation fait partie du projet « ${p.name} ».`];
-  if (p.instructions.trim()) parts.push(`Consignes du projet :\n${p.instructions.trim()}`);
+  const parts = [`Esta conversación forma parte del proyecto «${p.name} ».`];
+  if (p.instructions.trim()) parts.push(`Instrucciones del proyecto:\n${p.instructions.trim()}`);
   if (p.files.length) {
     parts.push(
-      "Fichiers de référence du projet (base de connaissances : appuie-toi dessus et cite le nom du fichier quand tu t'en sers) :\n\n" +
-        (files ?? p.files.map((f) => `<fichier nom="${f.name}">\n${f.text}\n</fichier>`).join("\n\n")),
+      "Archivos de referencia del proyecto (base de conocimiento: apóyate en ellos y cita el nombre del archivo cuando los uses):\n\n" +
+        (files ?? p.files.map((f) => `<archivo nombre="${f.name}">\n${f.text}\n</archivo>`).join("\n\n")),
     );
   }
   return parts.join("\n\n");
@@ -102,26 +102,26 @@ export function systemPrompt(conv: Conversation, settings: Settings, platform: P
 }
 
 export const INIT_AGENTS_PROMPT =
-  "Analyse ce projet (structure, langages, outils de build, tests, conventions) puis crée à la racine un fichier AGENTS.md concis destiné aux agents de code : " +
-  "présentation en quelques lignes, commandes pour installer, compiler, lancer les tests et le linter, conventions de code et d'architecture à respecter, pièges connus. " +
-  "N'invente rien : uniquement ce que tu as vérifié dans le dépôt.";
+  "Analiza este proyecto (estructura, lenguajes, herramientas de build, tests, convenciones) y luego crea en la raíz un archivo AGENTS.md conciso destinado a los agentes de código: " +
+  "presentación en unas líneas, comandos para instalar, compilar, ejecutar los tests y el linter, convenciones de código y de arquitectura a respetar, trampas conocidas. " +
+  "No inventes nada: solo lo que hayas verificado en el repositorio.";
 
 /** Au-delà de ces derniers tours d'outils, les anciens résultats sont tronqués dans les requêtes. */
 const KEEP_FULL_TOOL_TURNS = 8;
 const OLD_RESULT_CHARS = 1500;
 
 export const COMPACT_PROMPT =
-  "Le contexte de cette conversation devient trop long. Rédige un résumé complet qui permettra de reprendre le travail sans l'historique : " +
-  "objectif de l'utilisateur et contraintes exprimées, décisions prises, fichiers lus et modifiés (chemins exacts) avec la nature des changements, " +
-  "commandes lancées et leurs résultats importants, état actuel, problèmes en suspens et prochaines étapes. " +
-  "Sois factuel et précis, en Markdown, sans appeler d'outil.";
+  "El contexto de esta conversación se está volviendo demasiado largo. Redacta un resumen completo que permita retomar el trabajo sin el historial: " +
+  "objetivo del usuario y restricciones expresadas, decisiones tomadas, archivos leídos y modificados (rutas exactas) con la naturaleza de los cambios, " +
+  "comandos ejecutados y sus resultados importantes, estado actual, problemas pendientes y próximos pasos. " +
+  "Sé objetivo y preciso, en Markdown, sin llamar a ninguna herramienta.";
 
 export function toApiMessages(conv: Conversation, system: string): ApiMessage[] {
   const out: ApiMessage[] = [];
   if (system) out.push({ role: "system", content: system });
   const start = conv.compaction ? Math.min(conv.compaction.upto, conv.messages.length) : 0;
   let pendingSummary = conv.compaction
-    ? `[Contexte compacté : résumé de la conversation précédente]\n\n${conv.compaction.summary}`
+    ? `[Contexto compactado: resumen de la conversación anterior]\n\n${conv.compaction.summary}`
     : "";
   const msgs = conv.messages.slice(start);
   // Indice du premier tour d'outils dont les résultats restent complets.
@@ -129,17 +129,17 @@ export function toApiMessages(conv: Conversation, system: string): ApiMessage[] 
   const keepFrom = toolTurns.length > KEEP_FULL_TOOL_TURNS ? toolTurns[toolTurns.length - KEEP_FULL_TOOL_TURNS] : 0;
   if (pendingSummary && msgs[0]?.role !== "user") {
     // Compaction en cours de tâche : le résumé tient lieu de dernière consigne.
-    out.push({ role: "user", content: `${pendingSummary}\n\nReprends la tâche en cours là où tu t'es arrêté.` });
+    out.push({ role: "user", content: `${pendingSummary}\n\nRetoma la tarea en curso donde la dejaste.` });
     pendingSummary = "";
   }
   for (const [idx, m] of msgs.entries()) {
     if (m.role === "user") {
       // Certaines API refusent un message « user » juste après des résultats d'outils.
       if (out.length && out[out.length - 1].role === "tool") {
-        out.push({ role: "assistant", content: "(Exécution interrompue.)" });
+        out.push({ role: "assistant", content: "(Ejecución interrumpida.)" });
       }
       let content = m.content;
-      for (const f of m.files ?? []) content += `\n\n<fichier nom="${f.name}">\n${f.text}\n</fichier>`;
+      for (const f of m.files ?? []) content += `\n\n<archivo nombre="${f.name}">\n${f.text}\n</archivo>`;
       if (pendingSummary) {
         content = `${pendingSummary}\n\n---\n\n${content}`;
         pendingSummary = "";
@@ -150,8 +150,8 @@ export function toApiMessages(conv: Conversation, system: string): ApiMessage[] 
     const calls = m.toolCalls ?? [];
     if (m.generated?.length || m.media) {
       // Image, vidéo ou audio générés : le modèle de texte sait seulement qu'ils existent.
-      const what = m.media?.kind === "video" ? "Vidéo générée" : m.media ? "Audio généré" : "Image générée";
-      out.push({ role: "assistant", content: `[${what} par ${m.model ?? "un modèle"} à partir de la demande précédente]` });
+      const what = m.media?.kind === "video" ? "Vídeo generado" : m.media ? "Audio generado" : "Imagen generada";
+      out.push({ role: "assistant", content: `[${what} por ${m.model ?? "un modelo"} a partir de la petición anterior]` });
     } else if (calls.length) {
       out.push({
         role: "assistant",
@@ -159,9 +159,9 @@ export function toApiMessages(conv: Conversation, system: string): ApiMessage[] 
         toolCalls: calls.map(({ id, name, arguments: a }) => ({ id, name, arguments: a })),
       });
       for (const c of calls) {
-        let content = c.result ?? "Non exécuté (interrompu).";
+        let content = c.result ?? "No ejecutado (interrumpido).";
         if (idx < keepFrom && content.length > OLD_RESULT_CHARS) {
-          content = `${content.slice(0, OLD_RESULT_CHARS)}\n[… résultat ancien tronqué pour économiser le contexte ; relance l'outil si besoin]`;
+          content = `${content.slice(0, OLD_RESULT_CHARS)}\n[… resultado antiguo truncado para ahorrar contexto; vuelve a llamar la herramienta si hace falta]`;
         }
         out.push({ role: "tool", toolCallId: c.id, name: c.name, content });
       }
@@ -236,17 +236,17 @@ export function toolTitle(tc: ToolCallRec): { icon: string; html: string } {
   const a = parse(tc.arguments);
   switch (tc.name) {
     case "web_search":
-      return { icon: ICONS.search, html: `Recherche web ${code(str(a.query))}` };
+      return { icon: ICONS.search, html: `Búsqueda web ${code(str(a.query))}` };
     case "fetch_url":
       return { icon: ICONS.globe, html: `Lecture de ${code(str(a.url))}` };
     case "list_files":
-      return { icon: ICONS.folder, html: `Liste des fichiers ${code(str(a.path) || ".")}` };
+      return { icon: ICONS.folder, html: `Lista de archivos ${code(str(a.path) || ".")}` };
     case "read_file":
       return { icon: ICONS.file, html: `Lecture ${code(str(a.path))}` };
     case "search_files":
       return { icon: ICONS.search, html: `Recherche ${code(str(a.pattern))}${a.glob ? ` dans ${code(str(a.glob))}` : ""}` };
     case "write_file":
-      return { icon: ICONS.edit, html: `Écriture ${code(str(a.path))}` };
+      return { icon: ICONS.edit, html: `Escritura ${code(str(a.path))}` };
     case "edit_file":
       return { icon: ICONS.edit, html: `Modification ${code(str(a.path))}` };
     case "run_command":
@@ -268,11 +268,11 @@ export function diffHtml(diff: string): string {
 
 const STATUS_LABEL: Record<ToolCallRec["status"], string> = {
   queued: "",
-  pending: "En attente d'approbation",
+  pending: "Esperando aprobación",
   running: "En cours…",
   done: "",
-  error: "Erreur",
-  denied: "Refusé",
+  error: "Error",
+  denied: "Rechazado",
 };
 
 export function toolCardHtml(tc: ToolCallRec, risk: Risk | undefined): string {
@@ -283,14 +283,14 @@ export function toolCardHtml(tc: ToolCallRec, risk: Risk | undefined): string {
     showArgs && Object.keys(args).length && tc.name !== "write_file" && tc.name !== "edit_file"
       ? `<div class="tool-label">Arguments</div><pre>${escapeHtml(JSON.stringify(args, null, 2))}</pre>`
       : "";
-  const result = tc.result ? `<div class="tool-label">Résultat</div><pre>${escapeHtml(tc.result.length > 20000 ? tc.result.slice(0, 20000) + "\n…" : tc.result)}</pre>` : "";
-  const details = argsBlock || result ? `<details${tc.status === "error" ? " open" : ""}><summary>Détails</summary>${argsBlock}${result}</details>` : "";
+  const result = tc.result ? `<div class="tool-label">Resultado</div><pre>${escapeHtml(tc.result.length > 20000 ? tc.result.slice(0, 20000) + "\n…" : tc.result)}</pre>` : "";
+  const details = argsBlock || result ? `<details${tc.status === "error" ? " open" : ""}><summary>Detalles</summary>${argsBlock}${result}</details>` : "";
   const diff = tc.diff ? diffHtml(tc.diff) : "";
   let approval = "";
   if (tc.status === "pending") {
     const always =
       risk === "mcp"
-        ? `<button class="btn-ghost sm" data-approve="always">Toujours autoriser cet outil</button>`
+        ? `<button class="btn-ghost sm" data-approve="always">Permitir siempre esta herramienta</button>`
         : risk === "write" && !tc.outside
           ? `<button class="btn-ghost sm" data-approve="always">${isWebMode() ? "Aceptar todos los cambios" : "Accepter toutes les modifications"}</button>`
           : risk === "read" && !tc.outside
@@ -301,8 +301,8 @@ export function toolCardHtml(tc: ToolCallRec, risk: Risk | undefined): string {
     const question = tc.outside
       ? es
         ? `¿${risk === "write" ? "Modificar" : "Leer"} <strong>fuera de tu carpeta personal</strong>: ${code(tc.outside, 200)}?`
-        : `${risk === "write" ? "Modifier" : "Lire"} <strong>hors du projet</strong> : ${code(tc.outside, 200)} ?`
-      : risk === "exec" ? (es ? "¿Ejecutar este comando?" : "Exécuter cette commande ?") : risk === "write" ? (es ? "¿Aplicar este cambio?" : "Appliquer cette modification ?") : risk === "read" ? "¿Dejar que Venice lea esto? (se le envía el contenido)" : "Autoriser cet appel ?";
+        : `${risk === "write" ? "Editar" : "Lire"} <strong>hors du projet</strong> : ${code(tc.outside, 200)} ?`
+      : risk === "exec" ? (es ? "¿Ejecutar este comando?" : "¿Ejecutar este comando?") : risk === "write" ? (es ? "¿Aplicar este cambio?" : "¿Aplicar este cambio?") : risk === "read" ? "¿Dejar que Venice lea esto? (se le envía el contenido)" : "¿Autorizar esta llamada?";
     approval = `<div class="tool-approve${tc.outside ? " outside" : ""}">
       <span>${question}</span>
       <span class="row">
@@ -314,7 +314,7 @@ export function toolCardHtml(tc: ToolCallRec, risk: Risk | undefined): string {
   }
   const spinner = tc.status === "running" ? '<span class="spinner"></span>' : "";
   return `<div class="tool ${tc.status}" data-tc="${escapeHtml(tc.id)}">
-    <div class="tool-head">${icon}<span class="tool-title">${html}</span>${tc.outside ? `<span class="badge-outside" title="${isWebMode() ? "Fuera de tu carpeta personal (acceso a todo el PC)" : "Fichier en dehors du dossier de projet (accès système)"}">${isWebMode() ? "fuera de tu carpeta" : "hors projet"}</span>` : ""}${spinner}<span class="tool-status">${STATUS_LABEL[tc.status]}</span></div>
+    <div class="tool-head">${icon}<span class="tool-title">${html}</span>${tc.outside ? `<span class="badge-outside" title="${isWebMode() ? "Fuera de tu carpeta personal (acceso a todo el PC)" : "Archivo fuera de la carpeta del proyecto (acceso al sistema)"}">${isWebMode() ? "fuera de tu carpeta" : "hors projet"}</span>` : ""}${spinner}<span class="tool-status">${STATUS_LABEL[tc.status]}</span></div>
     ${diff}${details}${approval}
   </div>`;
 }

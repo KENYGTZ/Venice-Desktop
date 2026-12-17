@@ -21,12 +21,12 @@ function dayBucket(ts: number): string {
   if (diff === 1) return "Hier";
   if (diff < 7) return "7 derniers jours";
   if (diff < 30) return "30 derniers jours";
-  return d.toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
+  return d.toLocaleDateString("es-ES", { month: "long", year: "numeric" });
 }
 
 export function renderSidebar() {
   document.querySelectorAll<HTMLElement>(".mode-tabs button").forEach((b) => b.classList.toggle("active", b.dataset.mode === state.mode));
-  el.newChatLabel.textContent = state.mode === "code" ? "Nouvelle session de code" : "Nouvelle conversation";
+  el.newChatLabel.textContent = state.mode === "code" ? "Nueva sesión de código" : "Nueva conversación";
   renderProjectBar();
   const q = el.search.value.trim().toLowerCase();
   const pf = state.projectFilter;
@@ -55,11 +55,11 @@ export function renderSidebar() {
       <span class="conv-text"><span class="conv-title">${escapeHtml(c.title)}</span>${sub}</span>
       <span class="conv-actions">
         <button class="icon-btn sm" data-act="rename" title="Renommer">${icons.edit}</button>
-        <button class="icon-btn sm" data-act="delete" title="Supprimer">${icons.trash}</button>
+        <button class="icon-btn sm" data-act="delete" title="Eliminar">${icons.trash}</button>
       </span>
     </div>`;
   }
-  const empty = q ? (hits ? "Aucun résultat" : "Recherche…") : pf ? "Aucune conversation dans ce projet" : state.mode === "code" ? "Aucune session de code" : "Aucune conversation";
+  const empty = q ? (hits ? "Sin resultados" : "Buscando…") : pf ? "Sin conversaciones en este proyecto" : state.mode === "code" ? "Sin sesiones de código" : "Sin conversaciones";
   el.convList.innerHTML = html || `<p class="empty-list">${empty}</p>`;
 }
 
@@ -71,7 +71,7 @@ export const projectOptions = (none: string) =>
 
 function renderProjectBar() {
   if (state.projectFilter && !findProject(state.projectFilter)) state.projectFilter = "";
-  el.projectSelect.innerHTML = projectOptions("Toutes les conversations") + '<option value="__new">＋ Nouveau projet…</option>';
+  el.projectSelect.innerHTML = projectOptions("Todas las conversaciones") + '<option value="__new">＋ Nuevo proyecto…</option>';
   el.projectSelect.value = state.projectFilter;
   el.projectSelect.classList.toggle("on", !!state.projectFilter);
   el.projectEdit.hidden = !state.projectFilter;
@@ -95,13 +95,13 @@ el.projectSelect.addEventListener("change", () => {
 el.projectEdit.addEventListener("click", () => openProjectDialog(findProject(state.projectFilter)));
 el.convProject.addEventListener("change", () => {
   const id = el.convProject.value || undefined;
-  // Nouvelle session de code : on se place dans le dossier du projet choisi.
+  // Nueva sesión de código : on se place dans le dossier du projet choisi.
   if (!state.current && state.mode === "code") state.draft.workspace = projectWorkspace(id) ?? state.draft.workspace;
   setOpt("projectId", id);
   if (!state.current) renderConversation();
 });
 
-/** Nouveau projet : en mode Code, le dossier ouvert est proposé par défaut. */
+/** Nuevo proyecto : en mode Code, le dossier ouvert est proposé par défaut. */
 const newProject = () =>
   openProjectDialog(null, state.mode === "code" && opts().workspace ? { workspace: opts().workspace } : {});
 
@@ -113,12 +113,12 @@ export function onProjectChange(saved: Project | null, deletedId?: string) {
       state.draft.projectId = saved.id;
       if (state.mode === "code") state.draft.workspace = projectWorkspace(saved.id) ?? state.draft.workspace;
     }
-    toast(`Projet « ${saved.name} » enregistré`);
+    toast(`Proyecto «${saved.name}» guardado`);
   }
   if (deletedId) {
     if (state.projectFilter === deletedId) state.projectFilter = "";
     if (state.draft.projectId === deletedId) state.draft.projectId = undefined;
-    toast("Projet supprimé");
+    toast("Proyecto eliminado");
   }
   renderSidebar();
   if (state.current) renderChrome();
@@ -178,7 +178,7 @@ el.convList.addEventListener("click", async (ev) => {
     const btn = target.closest<HTMLElement>("[data-act]")!;
     if (!btn.classList.contains("confirm")) {
       btn.classList.add("confirm");
-      btn.title = "Cliquer à nouveau pour confirmer";
+      btn.title = "Haz clic otra vez para confirmar";
       setTimeout(() => btn.classList.remove("confirm"), 3000);
       return;
     }
@@ -223,7 +223,7 @@ el.convList.addEventListener("click", async (ev) => {
 
 export async function openConversation(id: string) {
   if (state.busy) {
-    toast("Arrêtez la génération en cours avant de changer de conversation.", true);
+    toast("Detén la generación en curso antes de cambiar de conversación.", true);
     return;
   }
   try {

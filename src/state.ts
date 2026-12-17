@@ -170,7 +170,7 @@ function projectFilesFor(conv: Conversation): string | undefined {
   const ctx = state.projectCtx.get(conv.id);
   if (ctx) return ctx.text;
   // Pas encore préparé (estimation du contexte) : un gros projet n'est jamais joint en entier.
-  return projectChars(p) > FULL_PROJECT_CHARS ? "(extraits pertinents sélectionnés à chaque question)" : undefined;
+  return projectChars(p) > FULL_PROJECT_CHARS ? "(extractos relevantes seleccionados en cada pregunta)" : undefined;
 }
 
 /** Invite système complète : consignes du dossier (AGENTS.md…) et projet inclus. */

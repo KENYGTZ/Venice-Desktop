@@ -86,7 +86,7 @@ export const fmtTokens = (n: number) =>
   n >= 1e6 ? `${(n / 1e6).toFixed(n >= 1e7 ? 0 : 1).replace(".", ",")} M` : n >= 1000 ? `${(n / 1000).toFixed(n >= 1e5 ? 0 : 1).replace(".", ",")} k` : String(n);
 
 export const fmtCost = (c: number | null) =>
-  c === null ? "coût inconnu" : c < 0.01 ? "< 0,01 $" : `≈ ${c.toFixed(c < 1 ? 3 : 2).replace(".", ",")} $`;
+  c === null ? "coste desconocido" : c < 0.01 ? "< 0,01 $" : `≈ ${c.toFixed(c < 1 ? 3 : 2).replace(".", ",")} $`;
 
 export function fmtDuration(ms: number): string {
   const s = Math.floor(ms / 1000);

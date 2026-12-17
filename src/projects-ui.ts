@@ -38,18 +38,18 @@ function renderFiles() {
     ? files
         .map(
           (f, i) => `<div class="p-file"><span>${escapeHtml(f.name)}</span><small>${fmtSize(f.text.length)}</small>
-            <button type="button" class="icon-btn sm" data-rm-file="${i}" title="Retirer">×</button></div>`,
+            <button type="button" class="icon-btn sm" data-rm-file="${i}" title="Quitar">×</button></div>`,
         )
         .join("")
-    : '<p class="muted small">Aucun fichier.</p>';
+    : '<p class="muted small">Sin archivos.</p>';
   const chars = $<HTMLTextAreaElement>("#p-instructions").value.length + files.reduce((n, f) => n + f.text.length, 0);
   const over = chars > MAX_CHARS;
   const fileChars = files.reduce((n, f) => n + f.text.length, 0);
   $("#p-size").textContent = over
-    ? `Trop volumineux (max ${MAX_CHARS / 1_000_000} M caractères)`
+    ? `Demasiado grande (máx. ${MAX_CHARS / 1_000_000} M caracteres)`
     : fileChars > FULL_CHARS
-      ? `${fmtSize(fileChars)} : recherche locale, seuls les extraits pertinents sont envoyés (≈ 4 k tokens par message)`
-      : `≈ ${Math.round(chars / 3.5).toLocaleString("fr-FR")} tokens ajoutés à chaque message`;
+      ? `${fmtSize(fileChars)}: búsqueda local, solo se envían los extractos relevantes (≈ 4 k tokens por mensaje)`
+      : `≈ ${Math.round(chars / 3.5).toLocaleString("es-ES")} tokens añadidos a cada mensaje`;
   $("#p-size").classList.toggle("error", over);
 }
 
@@ -65,12 +65,12 @@ async function readFile(file: File): Promise<ProjectFile> {
   if (file.type === "application/pdf" || /\.pdf$/i.test(file.name)) {
     if (file.size > MAX_PDF) throw new Error(`trop volumineux (max ${MAX_PDF / 1048576} Mo)`);
     const { text } = await api.processDocument(await readAsBase64(file));
-    if (!text.trim()) throw new Error("aucun texte extrait");
+    if (!text.trim()) throw new Error("no se extrajo texto");
     return { name: file.name, text };
   }
   if (file.size > MAX_TEXT_FILE) throw new Error(`trop volumineux (max ${MAX_TEXT_FILE / 1048576} Mo)`);
   const buf = new Uint8Array(await file.arrayBuffer());
-  if (buf.subarray(0, 8000).includes(0)) throw new Error("format non pris en charge (texte ou PDF uniquement)");
+  if (buf.subarray(0, 8000).includes(0)) throw new Error("formato no admitido (solo texto o PDF)");
   return { name: file.name, text: new TextDecoder().decode(buf) };
 }
 
@@ -92,7 +92,7 @@ async function addFiles(list: Iterable<File>) {
     }
   } finally {
     btn.disabled = false;
-    btn.textContent = "+ Ajouter des fichiers";
+    btn.textContent = "+ Añadir archivos";
   }
 }
 
@@ -104,7 +104,7 @@ function renderWorkspace() {
     cur.innerHTML = `${l.remote ? "🖥" : "📁"} <strong>${escapeHtml(l.name)}</strong> <small>${escapeHtml(l.detail)}</small>`;
     cur.title = l.detail;
   } else {
-    cur.textContent = "Aucun : chaque session de code choisit son dossier";
+    cur.textContent = "Ninguna: cada sesión de código elige su carpeta";
     cur.title = "";
   }
   cur.classList.toggle("muted", !ws);
@@ -125,13 +125,13 @@ export function openProjectDialog(p: Project | null, defaults: Partial<Project> 
   editing = p
     ? structuredClone(p)
     : { id: crypto.randomUUID(), name: "", instructions: "", files: [], createdAt: now, updatedAt: now, ...defaults };
-  $("#project-title").textContent = p ? `Projet « ${p.name} »` : "Nouveau projet";
+  $("#project-title").textContent = p ? `Proyecto «${p.name}»` : "Nuevo proyecto";
   $<HTMLInputElement>("#p-name").value = editing.name;
   $<HTMLTextAreaElement>("#p-instructions").value = editing.instructions;
   const del = $("#p-delete");
   del.hidden = !p;
   del.classList.remove("confirm");
-  del.textContent = "Supprimer le projet";
+  del.textContent = "Eliminar el proyecto";
   $("#project-error").hidden = true;
   renderWorkspace();
   renderFiles();
@@ -195,7 +195,7 @@ export function initProjectsUi(opts: {
     if (!editing) return;
     if (!btn.classList.contains("confirm")) {
       btn.classList.add("confirm");
-      btn.textContent = "Confirmer : les conversations sont conservées, sans projet";
+      btn.textContent = "Confirmar: las conversaciones se conservan, sin proyecto";
       return;
     }
     const id = editing.id;

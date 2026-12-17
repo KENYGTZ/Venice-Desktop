@@ -32,13 +32,13 @@ const mcpToolCount = () => state.mcp.filter((s) => s.state === "ready").reduce((
 export function renderChrome() {
   const c = state.current;
   const o = opts();
-  el.title.textContent = c?.title ?? (o.kind === "code" ? "Nouvelle session de code" : "Nouvelle conversation");
+  el.title.textContent = c?.title ?? (o.kind === "code" ? "Nueva sesión de código" : "Nueva conversación");
   el.exportBtn.hidden = !c;
   el.wsChip.hidden = o.kind !== "code" || !o.workspace;
   if (o.workspace) {
     const l = workspaceLabel(o.workspace);
     el.wsChip.querySelector("span")!.textContent = l.name;
-    el.wsChip.title = l.remote ? `${l.detail}\nCliquer pour copier le chemin` : `${l.detail}\nCliquer pour ouvrir le dossier`;
+    el.wsChip.title = l.remote ? `${l.detail}\nCliquer pour copier le chemin` : `${l.detail}\nHaz clic para abrir la carpeta`;
     el.wsChip.classList.toggle("remote", l.remote);
   }
   renderInstrChip(o.kind === "code" ? o.workspace : undefined);
@@ -75,30 +75,30 @@ export function renderChrome() {
   el.imgVariants.hidden = !img;
   el.imgVariants.value = String(state.imageVariants || state.settings.imageVariants || 1);
   el.seedChip.hidden = !img || state.lockedSeed == null;
-  el.seedChip.textContent = `Graine ${state.lockedSeed} ×`;
+  el.seedChip.textContent = `Semilla ${state.lockedSeed} ×`;
   if (img) renderAspects();
   const configured = state.mcp.filter((s) => s.state !== "disabled").length;
   el.mcpToggle.hidden = configured === 0;
   el.mcpToggle.classList.toggle("on", o.mcp);
   el.sysToggle.hidden = o.kind !== "code" && !isWebMode();
-  el.sysToggle.querySelector("span")!.textContent = isWebMode() ? "Todo el PC" : "Système";
+  el.sysToggle.querySelector("span")!.textContent = isWebMode() ? "Todo el PC" : "Sistema";
   el.sysToggle.title = isWebMode()
     ? "Acceso a todo el PC: Venice puede leer y modificar cualquier carpeta y disco (C:\\, D:\\…), no solo tu carpeta personal. Cada cambio fuera de tu carpeta personal te pide aprobación."
-    : "Accès système : autoriser l'agent à lire et modifier des fichiers en dehors du dossier de projet (ex. /etc). Chaque modification hors projet demande votre approbation.";
+    : "Acceso al sistema: permitir que el agente lea y modifique archivos fuera de la carpeta del proyecto (p. ej. /etc). Cada modificación fuera del proyecto pide tu aprobación.";
   el.sysToggle.classList.toggle("on", o.systemAccess);
   el.mcpToggle.querySelector("span")!.textContent = `MCP ${mcpToolCount()}`;
   el.mcpToggle.title = state.mcp.map((s) => `${s.name} : ${s.state === "ready" ? `${s.tools.length} outils` : s.state}`).join("\n");
   el.input.placeholder = isWebMode()
     ? "Escribe a Venice…"
     : o.kind === "code"
-      ? "Décrivez la tâche à réaliser dans le projet…"
+      ? "Describe la tarea a realizar en el proyecto…"
       : img
-        ? "Décrivez l'image à générer…"
+        ? "Describe la imagen a generar…"
         : media === "video"
-          ? "Décrivez la vidéo (joignez une image pour l'animer)…"
+          ? "Describe el vídeo (adjunta una imagen para animarla)…"
           : media === "music"
-            ? "Décrivez la musique ou le son (paroles éventuelles après une ligne « Paroles : »)…"
-            : "Écrivez à Venice…";
+            ? "Describe la música o el sonido (la letra, si la hay, tras una línea «Letra:»)…"
+            : "Escribe a Venice…";
   el.mcpToggle.hidden ||= creating;
   el.promptSelect.hidden ||= creating;
   el.effortSelect.hidden ||= creating;
@@ -122,7 +122,7 @@ function renderPromptSelect(promptId: string | undefined, snapshot: string | nul
     (orphan ? '<option value="__keep">Instructions de la conversation</option>' : "") +
     presets.map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name || "Sans nom")}</option>`).join("") +
     (venice
-      ? `<optgroup label="Personnages Venice">${character ? `<option value="__charset">🎭 ${escapeHtml(character.name)}</option>` : ""}<option value="__char">Choisir un personnage…</option></optgroup>`
+      ? `<optgroup label="Personnages Venice">${character ? `<option value="__charset">🎭 ${escapeHtml(character.name)}</option>` : ""}<option value="__char">Elegir un personaje…</option></optgroup>`
       : "");
   el.promptSelect.value = character && venice ? "__charset" : orphan ? "__keep" : (promptId ?? "");
   el.promptSelect.classList.toggle("on", !!el.promptSelect.value);
@@ -130,8 +130,8 @@ function renderPromptSelect(promptId: string | undefined, snapshot: string | nul
   el.promptSelect.title = character
     ? `Personnage Venice : ${character.name}`
     : text
-      ? `Instructions système :\n${text.slice(0, 600)}${text.length > 600 ? "…" : ""}`
-      : "Aucune instruction système";
+      ? `Instrucciones del sistema:\n${text.slice(0, 600)}${text.length > 600 ? "…" : ""}`
+      : "Sin instrucciones del sistema";
 }
 
 el.promptSelect.addEventListener("change", () => {
@@ -151,12 +151,12 @@ el.promptSelect.addEventListener("change", () => {
 });
 
 const EFFORT_LABEL: Record<string, string> = {
-  none: "aucune",
+  none: "ninguna",
   minimal: "minimale",
   low: "faible",
   medium: "moyenne",
-  high: "élevée",
-  xhigh: "très élevée",
+  high: "alta",
+  xhigh: "muy alta",
   max: "maximale",
 };
 
@@ -168,12 +168,12 @@ function renderEffortSelect(effort: string) {
   const levels = m.reasoningEfforts.filter((e) => e !== "none");
   const def = m.defaultEffort ? ` (${EFFORT_LABEL[m.defaultEffort] ?? m.defaultEffort})` : "";
   el.effortSelect.innerHTML =
-    `<option value="">Réflexion : par défaut${def}</option>` +
-    levels.map((l) => `<option value="${escapeHtml(l)}">Réflexion : ${escapeHtml(EFFORT_LABEL[l] ?? l)}</option>`).join("") +
-    '<option value="off">Sans réflexion (plus rapide)</option>';
+    `<option value="">Razonamiento: por defecto${def}</option>` +
+    levels.map((l) => `<option value="${escapeHtml(l)}">Razonamiento: ${escapeHtml(EFFORT_LABEL[l] ?? l)}</option>`).join("") +
+    '<option value="off">Sin razonamiento (más rápido)</option>';
   el.effortSelect.value = levels.includes(effort) || effort === "off" ? effort : "";
   el.effortSelect.classList.toggle("on", !!el.effortSelect.value);
-  el.effortSelect.title = "Effort de raisonnement du modèle : plus d'effort = réponses plus réfléchies, mais plus lentes et plus coûteuses";
+  el.effortSelect.title = "Esfuerzo de razonamiento del modelo: más esfuerzo = respuestas más elaboradas, pero más lentas y costosas";
 }
 
 el.effortSelect.addEventListener("change", () => setOpt("reasoningEffort", el.effortSelect.value));
@@ -222,17 +222,17 @@ function renderMediaOpts(kind: "video" | "music" | undefined) {
     o.aspect = pick(o.aspect, c.aspect_ratios);
     o.resolution = pick(o.resolution, c.resolutions);
     el.mediaOpts.innerHTML =
-      (c.durations?.length ? sel("duration", "Durée", c.durations, o.duration) : "") +
+      (c.durations?.length ? sel("duration", "Duración", c.durations, o.duration) : "") +
       (c.aspect_ratios?.length ? sel("aspect", "Format", c.aspect_ratios, o.aspect) : "") +
-      (c.resolutions?.length ? sel("resolution", "Résolution", c.resolutions, o.resolution) : "") +
-      (c.audio_configurable ? `<button type="button" class="toggle${o.audio ? " on" : ""}" data-opt-toggle="audio" title="Bande son générée">Son</button>` : "");
+      (c.resolutions?.length ? sel("resolution", "Resolución", c.resolutions, o.resolution) : "") +
+      (c.audio_configurable ? `<button type="button" class="toggle${o.audio ? " on" : ""}" data-opt-toggle="audio" title="Banda sonora generada">Sonido</button>` : "");
   } else {
     const m = state.musicModels.find((x) => x.id === (state.selectedMusicModel || autoModel("music")));
     const spec = (m?.spec ?? {}) as { duration_options?: number[]; default_duration?: number; supports_force_instrumental?: boolean };
     const durations = (spec.duration_options ?? []).map(String);
     if (!durations.includes(o.duration)) o.duration = String(spec.default_duration ?? durations[0] ?? "");
     el.mediaOpts.innerHTML =
-      (durations.length ? sel("duration", "Durée", durations, o.duration, (v) => `${v} s`) : "") +
+      (durations.length ? sel("duration", "Duración", durations, o.duration, (v) => `${v} s`) : "") +
       (spec.supports_force_instrumental ? `<button type="button" class="toggle${o.instrumental ? " on" : ""}" data-opt-toggle="instrumental" title="Sans voix">Instrumental</button>` : "");
   }
 }
@@ -272,7 +272,7 @@ el.sysToggle.addEventListener("click", () => {
   const on = !opts().systemAccess;
   setOpt("systemAccess", on);
   if (isWebMode()) toast(on ? "Acceso a todo el PC activado: Venice puede leer y modificar cualquier carpeta, con tu aprobación fuera de tu carpeta personal." : "Acceso a todo el PC desactivado: Venice solo trabaja en la carpeta elegida.");
-  else if (on) toast("Accès système activé : l'agent peut lire et modifier des fichiers hors du projet, avec votre approbation.");
+  else if (on) toast("Acceso al sistema activado: el agente puede leer y modificar archivos fuera del proyecto, con tu aprobación.");
 });
 el.permSelect.addEventListener("change", () => setOpt("permissionMode", el.permSelect.value as PermissionMode));
 el.wsChip.addEventListener("click", () => {
@@ -281,7 +281,7 @@ el.wsChip.addEventListener("click", () => {
   const r = parseRemote(ws);
   if (r) {
     copy(r.path);
-    toast(`Chemin copié : ${r.path}`);
+    toast(`Ruta copiada: ${r.path}`);
   } else {
     revealItemInDir(ws).catch((e) => toast(errMsg(e), true));
   }
@@ -313,9 +313,9 @@ function renderInstrChip(ws: string | undefined) {
   if (!ws || !files?.length) return;
   el.instrChip.querySelector("span")!.textContent = files.map((f) => f.name).join(" + ");
   el.instrChip.title =
-    "Consignes du projet lues automatiquement par l'agent à chaque tâche :\n" +
-    files.map((f) => `• ${f.name} (${(f.content.length / 1024).toFixed(1)} Ko${f.truncated ? ", tronqué" : ""})`).join("\n") +
-    (parseRemote(ws) ? "" : "\nCliquer pour afficher le fichier");
+    "Instrucciones del proyecto leídas automáticamente por el agente en cada tarea:\n" +
+    files.map((f) => `• ${f.name} (${(f.content.length / 1024).toFixed(1)} KB${f.truncated ? ", truncado" : ""})`).join("\n") +
+    (parseRemote(ws) ? "" : "\nHaz clic para ver el archivo");
 }
 
 el.instrChip.addEventListener("click", () => {
@@ -346,10 +346,10 @@ function renderWsPicker() {
   const ws = state.draft.workspace;
   const l = ws ? workspaceLabel(ws) : null;
   // Modo web: sin carpeta elegida el agente trabaja en la carpeta personal.
-  el.wsPicker.querySelector("span")!.textContent = l ? l.name : isWebMode() ? "Carpeta personal" : "Choisir un dossier";
+  el.wsPicker.querySelector("span")!.textContent = l ? l.name : isWebMode() ? "Carpeta personal" : "Elegir una carpeta";
   el.wsPicker.classList.toggle("on", !!ws);
   el.wsPicker.classList.toggle("remote", !!l?.remote);
-  el.wsPicker.title = l ? `${l.detail}\nCliquer pour changer de dossier` : "Choisir le dossier de travail : local ou serveur SSH";
+  el.wsPicker.title = l ? `${l.detail}\nHaz clic para cambiar de carpeta` : "Elegir la carpeta de trabajo: local o servidor SSH";
 }
 
 export function toggleWsMenu(open = el.wsMenu.hidden) {
@@ -365,9 +365,9 @@ export function toggleWsMenu(open = el.wsMenu.hidden) {
       return `<button type="button" class="ws-menu-item${w === cur ? " current" : ""}" data-ws="${escapeHtml(w)}" title="${escapeHtml(l.detail)}">${l.remote ? icons.server : icons.folder}<span>${escapeHtml(l.name)}</span><small>${escapeHtml(l.detail)}</small></button>`;
     })
     .join("");
-  el.wsMenu.innerHTML = `${recent ? `<div class="group">Dossiers récents</div>${recent}<hr />` : ""}
-    <button type="button" class="ws-menu-item action" data-pick-ws>${icons.folder}<span>Ouvrir un dossier local…</span></button>
-    <button type="button" class="ws-menu-item action" data-ssh>${icons.server}<span>Dossier sur un serveur SSH…</span></button>`;
+  el.wsMenu.innerHTML = `${recent ? `<div class="group">Carpetas recientes</div>${recent}<hr />` : ""}
+    <button type="button" class="ws-menu-item action" data-pick-ws>${icons.folder}<span>Abrir una carpeta local…</span></button>
+    <button type="button" class="ws-menu-item action" data-ssh>${icons.server}<span>Carpeta en un servidor SSH…</span></button>`;
   el.wsMenu.hidden = false;
 }
 
@@ -415,6 +415,6 @@ export async function chooseWorkspace() {
 
 export function updateComposerState() {
   el.app.classList.toggle("is-streaming", !!state.busy);
-  el.sendBtn.title = state.busy ? "Arrêter (Échap)" : "Envoyer";
-  el.hint.textContent = state.settings?.sendOnEnter ? "Entrée pour envoyer · Maj+Entrée pour un retour ligne" : "Ctrl+Entrée pour envoyer";
+  el.sendBtn.title = state.busy ? "Detener (Esc)" : "Enviar";
+  el.hint.textContent = state.settings?.sendOnEnter ? "Enter para enviar · Mayús+Enter para un salto de línea" : "Ctrl+Enter para enviar";
 }

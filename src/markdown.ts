@@ -20,7 +20,7 @@ const marked = new Marked({
         html = escapeHtml(text);
       }
       return `<div class="code-block"><div class="code-head"><span>${escapeHtml(language || "code")}</span>` +
-        `<button type="button" class="copy-code">Copier</button></div>` +
+        `<button type="button" class="copy-code">Copiar</button></div>` +
         `<pre><code class="hljs">${html}</code></pre></div>`;
     },
   },

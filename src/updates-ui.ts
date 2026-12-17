@@ -18,14 +18,14 @@ function renderUpdateBanner() {
     el.updateBanner.hidden = true;
     return;
   }
-  el.updateBanner.innerHTML = `<span>🎉 <strong>Venice Desktop ${escapeHtml(u.latest)}</strong> est disponible (vous avez ${escapeHtml(u.current)}).</span>
+  el.updateBanner.innerHTML = `<span>🎉 <strong>Venice Desktop ${escapeHtml(u.latest)}</strong> está disponible (tienes ${escapeHtml(u.current)}).</span>
     <span class="row">
       ${updaterSupported
-        ? `<button type="button" class="btn-primary sm" data-upd="install">Installer et redémarrer</button>`
-        : `<button type="button" class="btn-primary sm" data-upd="download">${u.assetName ? `Télécharger ${escapeHtml(u.assetName.replace(/^.*\./, "."))}` : "Télécharger"}</button>`}
-      <button type="button" class="btn-ghost sm" data-upd="notes">Nouveautés</button>
-      <button type="button" class="btn-ghost sm" data-upd="skip">Ignorer cette version</button>
-      <button type="button" class="icon-btn sm" data-upd="close" title="Fermer">×</button>
+        ? `<button type="button" class="btn-primary sm" data-upd="install">Instalar y reiniciar</button>`
+        : `<button type="button" class="btn-primary sm" data-upd="download">${u.assetName ? `Descargar ${escapeHtml(u.assetName.replace(/^.*\./, "."))}` : "Descargar"}</button>`}
+      <button type="button" class="btn-ghost sm" data-upd="notes">Novedades</button>
+      <button type="button" class="btn-ghost sm" data-upd="skip">Ignorar esta versión</button>
+      <button type="button" class="icon-btn sm" data-upd="close" title="Cerrar">×</button>
     </span>`;
   el.updateBanner.hidden = false;
 }
@@ -48,7 +48,7 @@ el.updateBanner.addEventListener("click", (e) => {
 async function installUpdate() {
   if (installing) return;
   if (state.busy) {
-    toast("Attendez la fin de la tâche en cours avant d'installer la mise à jour.", true);
+    toast("Espera a que termine la tarea en curso antes de instalar la actualización.", true);
     return;
   }
   installing = true;
@@ -56,13 +56,13 @@ async function installUpdate() {
   if (btn) btn.disabled = true;
   try {
     await api.installUpdate(({ done, total }) => {
-      if (btn) btn.textContent = total ? `Téléchargement ${Math.round((done / total) * 100)} %` : `Téléchargement ${(done / 1048576).toFixed(1)} Mo`;
+      if (btn) btn.textContent = total ? `Descargando ${Math.round((done / total) * 100)} %` : `Descargando ${(done / 1048576).toFixed(1)} MB`;
     });
   } catch (e) {
     toast(errMsg(e), true);
     if (btn) {
       btn.disabled = false;
-      btn.textContent = "Installer et redémarrer";
+      btn.textContent = "Instalar y reiniciar";
     }
   } finally {
     installing = false;
@@ -74,15 +74,15 @@ async function checkUpdate(manual = false) {
     state.update = await api.checkUpdate();
     const u = state.update;
     updateStatus().textContent = u.available
-      ? `Version ${u.latest} disponible (installée : ${u.current}).`
-      : `À jour (version ${u.current}).`;
+      ? `Versión ${u.latest} disponible (instalada: ${u.current}).`
+      : `Actualizado (versión ${u.current}).`;
     if (manual && u.available && u.latest === state.settings.skippedVersion) {
       state.settings.skippedVersion = "";
     }
     renderUpdateBanner();
   } catch (e) {
-    updateStatus().textContent = `Vérification impossible : ${errMsg(e)}`;
-    if (manual) toast(`Vérification impossible : ${errMsg(e)}`, true);
+    updateStatus().textContent = `No se pudo comprobar: ${errMsg(e)}`;
+    if (manual) toast(`No se pudo comprobar: ${errMsg(e)}`, true);
   }
 }
 $("#check-update").addEventListener("click", () => checkUpdate(true));

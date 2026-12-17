@@ -39,8 +39,8 @@ export function renderWelcome() {
   if (!state.keyConfigured && !isWebMode()) {
     el.messages.innerHTML = `<div class="welcome"><h2>Bienvenue</h2>
       <p>Pour commencer, ajoutez votre clé API Venice.</p>
-      <p class="muted small">Elle reste sur cet appareil, dans le trousseau du système.</p>
-      <p><button class="btn-primary" data-open-settings>Configurer la clé API</button></p>
+      <p class="muted small">Se guarda en este dispositivo, en el llavero del sistema.</p>
+      <p><button class="btn-primary" data-open-settings>Configurar la clave API</button></p>
       <p class="muted small"><a href="https://venice.ai/settings/api" data-external>Créer une clé sur venice.ai</a></p>
     </div>`;
     return;
@@ -57,20 +57,20 @@ export function renderWelcome() {
       .join("");
     const cur = ws ? workspaceLabel(ws) : null;
     const selected = cur
-      ? `<div class="ws-current selected">${cur.remote ? icons.server : icons.folder}<div><small class="ws-tag">Dossier de cette session</small><strong>${escapeHtml(cur.name)}</strong><small>${escapeHtml(cur.detail)}</small></div></div>
+      ? `<div class="ws-current selected">${cur.remote ? icons.server : icons.folder}<div><small class="ws-tag">Carpeta de esta sesión</small><strong>${escapeHtml(cur.name)}</strong><small>${escapeHtml(cur.detail)}</small></div></div>
          ${instrHint(ws!)}`
       : "";
     el.messages.innerHTML = `<div class="welcome code">
-      <h2>Nouvelle session de code</h2>
-      <p>${cur ? "L'agent va travailler dans ce dossier. Décrivez la tâche ci-dessous, ou choisissez un autre dossier." : "Où l'agent doit-il travailler ? Choisissez un dossier de cet ordinateur ou d'un serveur distant."}</p>
+      <h2>Nueva sesión de código</h2>
+      <p>${cur ? "El agente trabajará en esta carpeta. Describe la tarea abajo, o elige otra carpeta." : "¿Dónde debe trabajar el agente? Elige una carpeta de este ordenador o de un servidor remoto."}</p>
       ${selected}
       <div class="ws-choices">
-        <button class="ws-choice" data-pick-ws>${icons.folder}<strong>Dossier local</strong><small>Un dossier de cet ordinateur</small></button>
-        <button class="ws-choice" data-ssh>${icons.server}<strong>Serveur SSH</strong><small>Un dossier sur une machine distante</small></button>
+        <button class="ws-choice" data-pick-ws>${icons.folder}<strong>Dossier local</strong><small>Un carpeta de cet ordinateur</small></button>
+        <button class="ws-choice" data-ssh>${icons.server}<strong>Serveur SSH</strong><small>Un carpeta sur une machine distante</small></button>
       </div>
       ${projectBanner()}
-      ${recent ? `<div class="ws-recent"><div class="group">Dossiers récents</div>${recent}</div>` : ""}
-      <p class="muted small center">Chaque modification et commande peut être soumise à votre approbation (menu « Tout demander » en haut).</p>
+      ${recent ? `<div class="ws-recent"><div class="group">Carpetas recientes</div>${recent}</div>` : ""}
+      <p class="muted small center">Cada cambio y comando puede requerir tu aprobación (menú «Preguntar todo» arriba).</p>
     </div>`;
     return;
   }
@@ -78,13 +78,13 @@ export function renderWelcome() {
   const greet = hour < 6 || hour >= 18 ? "Bonsoir" : "Bonjour";
   const p = findProject(state.draft.projectId);
   el.messages.innerHTML = p
-    ? `<div class="welcome"><h2>${escapeHtml(p.name)}</h2><p>Nouvelle conversation dans ce projet.</p>${projectBanner()}</div>`
+    ? `<div class="welcome"><h2>${escapeHtml(p.name)}</h2><p>Nueva conversación en este proyecto.</p>${projectBanner()}</div>`
     : state.mediaMode === "video"
-      ? `<div class="welcome"><h2>Génération de vidéos</h2><p>Décrivez la scène, le mouvement et le style ; joignez une image pour l'animer.</p></div>`
+      ? `<div class="welcome"><h2>Generación de vídeos</h2><p>Describe la escena, el movimiento y el estilo; adjunta una imagen para animarla.</p></div>`
       : state.mediaMode === "music"
-        ? `<div class="welcome"><h2>Musique et sons</h2><p>Décrivez le style, l'ambiance, les instruments. Pour une chanson, ajoutez une ligne « Paroles : » suivie des paroles.</p></div>`
+        ? `<div class="welcome"><h2>Música y sonidos</h2><p>Describe el estilo, el ambiente, los instrumentos. Para una canción, añade una línea «Letra:» seguida de la letra.</p></div>`
         : state.imageMode
-      ? `<div class="welcome"><h2>Génération d'images</h2><p>Décrivez l'image souhaitée : sujet, style, cadrage, lumière…</p></div>`
+      ? `<div class="welcome"><h2>Generación de imágenes</h2><p>Describe la imagen deseada: tema, estilo, encuadre, luz…</p></div>`
       : `<div class="welcome"><h2>${greet} 👋</h2><p>Comment puis-je vous aider ?</p></div>`;
 }
 
@@ -92,10 +92,10 @@ function instrHint(ws: string): string {
   const files = state.instructions.get(ws);
   if (!files) return "";
   if (files.length) {
-    return `<p class="instr-hint">✓ Consignes chargées automatiquement : <strong>${files.map((f) => escapeHtml(f.name)).join(", ")}</strong></p>`;
+    return `<p class="instr-hint">✓ Instrucciones cargadas automáticamente: <strong>${files.map((f) => escapeHtml(f.name)).join(", ")}</strong></p>`;
   }
-  return `<p class="instr-hint">Aucun fichier <code>AGENTS.md</code> : l'agent redécouvre le projet à chaque session.
-    <button class="btn-ghost sm" data-init-agents>Le faire générer par l'agent</button></p>`;
+  return `<p class="instr-hint">Sin archivo <code>AGENTS.md</code>: el agente redescubre el proyecto en cada sesión.
+    <button class="btn-ghost sm" data-init-agents>Que lo genere el agente</button></p>`;
 }
 
 function projectBanner(): string {
@@ -104,11 +104,11 @@ function projectBanner(): string {
   const n = p.files.length;
   const bits = [
     p.instructions.trim() ? "consignes" : "",
-    n ? `${n} fichier${n > 1 ? "s" : ""} de référence` : "",
-    p.workspace ? `dossier ${workspaceLabel(p.workspace).name}` : "",
+    n ? `${n} archivo${n > 1 ? "s" : ""} de referencia` : "",
+    p.workspace ? `carpeta ${workspaceLabel(p.workspace).name}` : "",
     projectChars(p) > FULL_PROJECT_CHARS
       ? "recherche locale par extraits"
-      : `≈ ${Math.round(projectChars(p) / 3.5).toLocaleString("fr-FR")} tokens de contexte`,
+      : `≈ ${Math.round(projectChars(p) / 3.5).toLocaleString("es-ES")} tokens de contexte`,
   ].filter(Boolean);
   return `<div class="project-banner">${icons.folder}<div><strong>Projet ${escapeHtml(p.name)}</strong><small>${bits.join(" · ")}</small></div>
     <button class="btn-ghost sm" data-edit-project>Modifier</button></div>`;
@@ -119,7 +119,7 @@ function messageHtml(m: Message, next: Message | undefined): string {
     return `<div class="msg imported" data-id="${m.id}"><details><summary>📥 Conversación importada · ${m.content.length.toLocaleString("es-ES")} caracteres (Venice la recibe como contexto en tu primer mensaje)</summary><pre>${escapeHtml(m.content)}</pre></details></div>`;
   }
   if (m.role === "user" && m.auto) {
-    return `<div class="msg auto" data-id="${m.id}">↻ Relance automatique : l'agent avait annoncé une action sans l'exécuter</div>`;
+    return `<div class="msg auto" data-id="${m.id}">↻ Reinicio automático: el agente había anunciado una acción sin ejecutarla</div>`;
   }
   if (m.role === "user") {
     const imgs = (m.images ?? []).map((src) => `<img src="${src}" alt="image jointe" />`).join("");
@@ -129,8 +129,8 @@ function messageHtml(m: Message, next: Message | undefined): string {
       <div class="bubble">${escapeHtml(m.content).replace(/\n/g, "<br>")}</div>
       ${branchNav(m)}
       <div class="msg-actions">
-        <button class="icon-btn sm" data-act="copy" title="Copier">${icons.copy}</button>
-        <button class="icon-btn sm" data-act="edit" title="Modifier et renvoyer">${icons.edit}</button>
+        <button class="icon-btn sm" data-act="copy" title="Copiar">${icons.copy}</button>
+        <button class="icon-btn sm" data-act="edit" title="Editar y reenviar">${icons.edit}</button>
       </div>
     </div>`;
   }
@@ -140,16 +140,16 @@ function messageHtml(m: Message, next: Message | undefined): string {
     : "";
   const tools = (m.toolCalls ?? []).map((tc) => toolCardHtml(tc, state.risks.get(tc.name) ?? guessRisk(tc.name))).join("");
   const generated = (m.generated ?? [])
-    .map((src, i) => `<figure class="gen-image"><img src="${src}" alt="image générée" /><button class="icon-btn sm" data-save-image="${i}" title="Enregistrer l'image">${icons.download}</button></figure>`)
+    .map((src, i) => `<figure class="gen-image"><img src="${src}" alt="imagen generada" /><button class="icon-btn sm" data-save-image="${i}" title="Guardar la imagen">${icons.download}</button></figure>`)
     .join("");
   const body = m.content
     ? renderMarkdown(withCitationLinks(m.content, m.citations))
     : streaming && !m.reasoning && !tools ? '<span class="typing"><i></i><i></i><i></i></span>' : "";
-  const meta = [m.model, m.e2ee ? "🔐 chiffré de bout en bout" : "", m.usage ? `${m.usage.promptTokens} → ${m.usage.completionTokens} tokens` : "", m.seed != null ? `graine ${m.seed}` : "", m.blurred ? "floutée (mode sûr)" : "", m.cancelled ? "interrompu" : ""]
+  const meta = [m.model, m.e2ee ? "🔐 cifrado de extremo a extremo" : "", m.usage ? `${m.usage.promptTokens} → ${m.usage.completionTokens} tokens` : "", m.seed != null ? `graine ${m.seed}` : "", m.blurred ? "difuminada (modo seguro)" : "", m.cancelled ? "interrumpido" : ""]
     .filter(Boolean)
     .join(" · ");
   const error = m.error
-    ? `<div class="msg-error">${escapeHtml(m.error)} <button class="btn-ghost sm" data-act="retry">Réessayer</button></div>`
+    ? `<div class="msg-error">${escapeHtml(m.error)} <button class="btn-ghost sm" data-act="retry">Reintentar</button></div>`
     : "";
   const endOfTurn = !next || next.role === "user";
   // Pendant l'exécution, le dernier message n'a pas encore d'actions (copier, régénérer…).
@@ -158,10 +158,10 @@ function messageHtml(m: Message, next: Message | undefined): string {
   const actions = streaming || !endOfTurn || (state.busy && !next)
     ? ""
     : `<div class="msg-actions">
-        ${m.generated?.length || m.media ? "" : `<button class="icon-btn sm" data-act="copy" title="Copier">${icons.copy}</button>`}
-        ${canSpeak ? `<button class="icon-btn sm${speaking ? " on" : ""}" data-act="speak" title="${speaking ? "Arrêter la lecture" : "Lire à voix haute"}">${speaking ? icons.stop : icons.speaker}</button>` : ""}
-        ${m.seed != null ? `<button class="icon-btn sm" data-act="seed" title="Réutiliser la graine ${m.seed} pour les prochaines images (variations proches)">${icons.seed}</button>` : ""}
-        ${!next && !isImageOp(m) ? `<button class="icon-btn sm" data-act="retry" title="${m.generated?.length ? "Générer une autre image" : m.media ? "Générer à nouveau" : "Régénérer"}">${icons.retry}</button>` : ""}
+        ${m.generated?.length || m.media ? "" : `<button class="icon-btn sm" data-act="copy" title="Copiar">${icons.copy}</button>`}
+        ${canSpeak ? `<button class="icon-btn sm${speaking ? " on" : ""}" data-act="speak" title="${speaking ? "Detener la lectura" : "Leer en voz alta"}">${speaking ? icons.stop : icons.speaker}</button>` : ""}
+        ${m.seed != null ? `<button class="icon-btn sm" data-act="seed" title="Reutilizar la semilla ${m.seed} para las próximas imágenes (variaciones parecidas)">${icons.seed}</button>` : ""}
+        ${!next && !isImageOp(m) ? `<button class="icon-btn sm" data-act="retry" title="${m.generated?.length ? "Generar otra imagen" : m.media ? "Generar de nuevo" : "Regenerar"}">${icons.retry}</button>` : ""}
         <span class="meta">${escapeHtml(meta)}</span>
       </div>`;
   const main = `${reasoning}${body ? `<div class="md">${body}</div>` : ""}${generated ? `<div class="gen-images">${generated}</div>` : ""}${m.media ? mediaHtml(m) : ""}${sourcesHtml(m.citations)}${tools ? `<div class="tools">${tools}</div>` : ""}${error}`;
@@ -209,11 +209,11 @@ function mediaHtml(m: Message): string {
   const url = mediaUrls.get(media.id);
   if (!url) {
     loadMedia(m);
-    return `<div class="gen-media loading">Chargement du média…</div>`;
+    return `<div class="gen-media loading">Cargando el medio…</div>`;
   }
   const player = media.kind === "video" ? `<video controls preload="metadata" src="${url}"></video>` : `<audio controls preload="metadata" src="${url}"></audio>`;
-  const mb = (media.size / 1048576).toLocaleString("fr-FR", { maximumFractionDigits: 1 });
-  return `<div class="gen-media ${media.kind}">${player}<div class="row"><button class="btn-ghost sm" data-act="media-save">${icons.download} Enregistrer</button><span class="muted small">${mb} Mo · stocké sur cet appareil</span></div></div>`;
+  const mb = (media.size / 1048576).toLocaleString("es-ES", { maximumFractionDigits: 1 });
+  return `<div class="gen-media ${media.kind}">${player}<div class="row"><button class="btn-ghost sm" data-act="media-save">${icons.download} Guardar</button><span class="muted small">${mb} MB · guardado en este dispositivo</span></div></div>`;
 }
 
 /** Lit le média (déchiffré par Rust) et l'expose à la WebView sous forme d'URL blob. */
@@ -228,7 +228,7 @@ async function loadMedia(m: Message) {
     mediaUrls.set(id, URL.createObjectURL(new Blob([bytes], { type: m.media!.mime })));
     rerenderMessage(m);
   } catch (e) {
-    toast(`Média illisible : ${e instanceof Error ? e.message : String(e)}`, true);
+    toast(`Medio ilegible: ${e instanceof Error ? e.message : String(e)}`, true);
   } finally {
     mediaLoading.delete(id);
   }
@@ -243,7 +243,7 @@ function compareHtml(m: Message, main: string, streaming: boolean): string {
     ? `<div class="md">${renderMarkdown(c.content)}</div>`
     : streaming && !c.error ? '<span class="typing"><i></i><i></i><i></i></span>' : "";
   const reasoning = c.reasoning ? `<details class="reasoning"><summary>Raisonnement</summary><div class="md">${renderMarkdown(c.reasoning)}</div></details>` : "";
-  const keep = !streaming && !m.toolCalls?.length && c.content ? '<button class="btn-ghost sm" data-act="keep-compare" title="Continuer la conversation avec cette réponse">Garder cette réponse</button>' : "";
+  const keep = !streaming && !m.toolCalls?.length && c.content ? '<button class="btn-ghost sm" data-act="keep-compare" title="Continuer la conversation avec cette réponse">Conservar esta respuesta</button>' : "";
   return `<div class="compare-grid">
     <div class="cmp-col"><div class="cmp-head"><strong>${escapeHtml(m.model ?? "")}</strong></div>${main}</div>
     <div class="cmp-col"><div class="cmp-head"><strong>${escapeHtml(c.model)}</strong>${keep}</div>${reasoning}${body}${c.error ? `<div class="msg-error">${escapeHtml(c.error)}</div>` : ""}</div>
@@ -256,7 +256,7 @@ function branchNav(m: Message): string {
   if (n < 2) return "";
   const i = m.branch ?? 0;
   return `<span class="branch-nav" title="Versions de ce message et de leur suite">
-    <button class="icon-btn sm" data-act="branch-prev"${i === 0 ? " disabled" : ""} title="Version précédente">‹</button>
+    <button class="icon-btn sm" data-act="branch-prev"${i === 0 ? " disabled" : ""} title="Versión anterior">‹</button>
     <span>${i + 1}/${n}</span>
     <button class="icon-btn sm" data-act="branch-next"${i === n - 1 ? " disabled" : ""} title="Version suivante">›</button>
   </span>`;
@@ -279,7 +279,7 @@ export function renderConversation() {
   if (!c || c.messages.length === 0) return renderWelcome();
   const divider = (i: number) =>
     c.compaction && c.compaction.upto === i
-      ? `<details class="compaction"><summary>Contexte compacté ici le ${new Date(c.compaction.at).toLocaleString("fr-FR")} : les messages précédents sont remplacés par ce résumé pour le modèle</summary><div class="md">${renderMarkdown(c.compaction.summary)}</div></details>`
+      ? `<details class="compaction"><summary>Contexto compactado aquí el ${new Date(c.compaction.at).toLocaleString("es-ES")}: los mensajes anteriores se reemplazan por este resumen para el modelo</summary><div class="md">${renderMarkdown(c.compaction.summary)}</div></details>`
       : "";
   el.messages.innerHTML = `<div class="thread">${c.messages.map((m, i) => divider(i) + messageHtml(m, c.messages[i + 1])).join("")}${divider(c.messages.length)}</div>`;
   scrollBottom();
@@ -359,7 +359,7 @@ el.messages.addEventListener("click", async (ev) => {
     const src = m?.generated?.[Number(saveBtn.dataset.saveImage)];
     if (!m || !src) return;
     try {
-      if (await api.saveImage(src, imageName(m))) toast("Image enregistrée");
+      if (await api.saveImage(src, imageName(m))) toast("Imagen guardada");
     } catch (e) {
       toast(String(e), true);
     }
@@ -400,7 +400,7 @@ el.messages.addEventListener("click", async (ev) => {
     case "media-save":
       if (!msg.media) return;
       try {
-        if (await api.mediaExport(msg.media.id, imageName(msg), mediaExt(msg.media.mime))) toast("Média enregistré");
+        if (await api.mediaExport(msg.media.id, imageName(msg), mediaExt(msg.media.mime))) toast("Medio guardado");
       } catch (e) {
         toast(String(e), true);
       }
@@ -420,9 +420,9 @@ el.messages.addEventListener("click", async (ev) => {
         fillTopModelSelect();
       }
       renderChrome();
-      return toast(`Graine ${msg.seed} réutilisée pour les prochaines images`);
+      return toast(`Semilla ${msg.seed} reutilizada para las próximas imágenes`);
     case "speak":
-      return speak(msg.id, turnText(msg)).catch((e) => toast(`Lecture impossible : ${e instanceof Error ? e.message : String(e)}`, true));
+      return speak(msg.id, turnText(msg)).catch((e) => toast(`No se pudo reproducir: ${e instanceof Error ? e.message : String(e)}`, true));
     case "edit":
       return editMessage(msg, msgEl);
   }
@@ -458,7 +458,7 @@ function editMessage(msg: Message, node: HTMLElement) {
   box.className = "edit-box";
   box.innerHTML = `<textarea rows="3"></textarea>
     <div class="row end"><button class="btn-ghost" data-edit="cancel">Annuler</button>
-    <button class="btn-primary" data-edit="send">Envoyer</button></div>`;
+    <button class="btn-primary" data-edit="send">Enviar</button></div>`;
   const ta = box.querySelector("textarea")!;
   ta.value = msg.content;
   bubble.replaceWith(box);

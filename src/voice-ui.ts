@@ -21,12 +21,12 @@ function render() {
   el.voiceBtn.classList.toggle("on", active);
   el.voiceBtn.dataset.phase = phase;
   el.voiceBtn.title = !active
-    ? "Conversation vocale : parlez, la réponse est lue à voix haute"
+    ? "Conversación por voz: habla, la respuesta se lee en voz alta"
     : phase === "listening"
-      ? "À l'écoute… (cliquer ou Échap pour arrêter)"
+      ? "Escuchando… (haz clic o Esc para detener)"
       : phase === "thinking"
-        ? "Réponse en cours…"
-        : "Lecture de la réponse…";
+        ? "Respondiendo…"
+        : "Leyendo la respuesta…";
 }
 
 /**
@@ -95,7 +95,7 @@ async function loop() {
     if (last?.role === "assistant" && last.content.trim()) {
       phase = "speaking";
       render();
-      await speak(last.id, last.content).catch((e) => toast(`Lecture impossible : ${errMsg(e)}`, true));
+      await speak(last.id, last.content).catch((e) => toast(`No se pudo reproducir: ${errMsg(e)}`, true));
     }
   }
   active = false;
@@ -105,10 +105,10 @@ async function loop() {
 
 export function toggleVoice() {
   if (active) return stopVoice();
-  if (dictationActive()) return toast("Terminez d'abord la dictée en cours.", true);
+  if (dictationActive()) return toast("Termina primero el dictado en curso.", true);
   if (state.mediaMode) return toast("La conversation vocale fonctionne en mode texte.", true);
   active = true;
-  toast("Conversation vocale : parlez, la réponse sera lue. Cliquez à nouveau pour arrêter.");
+  toast("Conversación por voz: habla, la respuesta se leerá. Haz clic otra vez para detener.");
   loop();
 }
 

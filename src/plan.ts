@@ -15,7 +15,7 @@ let inflight: Promise<PlanUsage | null> | null = null;
 
 const chip = $<HTMLButtonElement>("#plan-chip");
 
-const fmt = (n: number, digits = 2) => n.toLocaleString("fr-FR", { minimumFractionDigits: 0, maximumFractionDigits: digits });
+const fmt = (n: number, digits = 2) => n.toLocaleString("es-ES", { minimumFractionDigits: 0, maximumFractionDigits: digits });
 const usd = (n: number) => `${fmt(n)} $`;
 const pct = (used: number, total: number) => Math.min(100, Math.max(0, Math.round((used / total) * 100)));
 
@@ -29,7 +29,7 @@ function untilReset(iso: string | null): string {
   return h ? `${h} h ${String(m).padStart(2, "0")}` : `${m} min`;
 }
 
-const day = (iso: string) => new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
+const day = (iso: string) => new Date(iso).toLocaleDateString("es-ES", { day: "numeric", month: "short" });
 
 export const currentPlan = () => plan;
 
@@ -72,21 +72,21 @@ function gauges(p: PlanUsage): Gauge[] {
     const alloc = p.diemAllocation;
     out.push(
       alloc
-        ? { label: "DIEM du jour", used: pct(alloc - p.diem, alloc), detail: `${fmt(alloc - p.diem)} utilisés sur ${fmt(alloc)}${reset ? ` · réinitialisation dans ${reset}` : ""}` }
-        : { label: "DIEM du jour", detail: `${fmt(p.diem)} restants${reset ? ` · réinitialisation dans ${reset}` : ""}` },
+        ? { label: "DIEM del día", used: pct(alloc - p.diem, alloc), detail: `${fmt(alloc - p.diem)} usados de ${fmt(alloc)}${reset ? ` · reinicio en ${reset}` : ""}` }
+        : { label: "DIEM del día", detail: `${fmt(p.diem)} restantes${reset ? ` · reinicio en ${reset}` : ""}` },
     );
   }
   const period = p.bundledPeriod;
   if (period?.granted) {
     out.push({
-      label: "Crédits du forfait",
+      label: "Créditos del plan",
       used: pct(period.used, period.granted),
-      detail: `${usd(period.used)} utilisés sur ${usd(period.granted)} depuis le ${day(period.since)} · ${usd(p.bundled ?? Math.max(0, period.granted - period.used))} restants`,
+      detail: `${usd(period.used)} usados de ${usd(period.granted)} desde el ${day(period.since)} · ${usd(p.bundled ?? Math.max(0, period.granted - period.used))} restantes`,
     });
   } else if (p.bundled) {
     out.push({
-      label: "Crédits du forfait",
-      detail: `${usd(p.bundled)} restants${period ? ` · ${usd(period.used)} utilisés depuis le ${day(period.since)}` : ""}`,
+      label: "Créditos del plan",
+      detail: `${usd(p.bundled)} restantes${period ? ` · ${usd(period.used)} usados desde el ${day(period.since)}` : ""}`,
     });
   }
   if (p.usd != null && (p.usd !== 0 || !out.length)) out.push({ label: "Solde", detail: usd(p.usd) });
@@ -107,8 +107,8 @@ export function renderPlanChip() {
   const blocked = plan.accessPermitted === false;
   chip.classList.toggle("blocked", blocked);
   const short = g.used != null ? `${g.used} %` : g.detail.split(" · ")[0];
-  chip.innerHTML = `<span class="plan-chip-line"><span>${escapeHtml(g.label)}</span><strong>${escapeHtml(blocked ? "bloqué" : short)}</strong></span>${bar(g.used)}`;
-  chip.title = [...gauges(plan).map((x) => `${x.label} : ${x.detail}`), blocked ? "La clé ne peut plus consommer (solde ou limite atteint)." : ""].filter(Boolean).join("\n");
+  chip.innerHTML = `<span class="plan-chip-line"><span>${escapeHtml(g.label)}</span><strong>${escapeHtml(blocked ? "bloqueado" : short)}</strong></span>${bar(g.used)}`;
+  chip.title = [...gauges(plan).map((x) => `${x.label}: ${x.detail}`), blocked ? "La clave ya no puede consumir (saldo o límite alcanzado)." : ""].filter(Boolean).join("\n");
 }
 
 /** Détail du forfait (Réglages → Utilisation). */
@@ -117,13 +117,13 @@ export async function renderPlanPanel(force = false) {
   const status = $("#plan-status");
   if (!isVenice()) {
     box.innerHTML = "";
-    status.textContent = "Suivi du forfait disponible uniquement avec l'API Venice.";
+    status.textContent = "Seguimiento del plan disponible solo con la API de Venice.";
     return;
   }
-  status.textContent = "Lecture du forfait…";
+  status.textContent = "Leyendo el plan…";
   const p = await refreshPlan(force);
   if (!p) {
-    status.textContent = "Forfait indisponible (clé API absente ou serveur injoignable).";
+    status.textContent = "Plan no disponible (falta la clave API o el servidor no responde).";
     box.innerHTML = "";
     return;
   }
@@ -134,16 +134,16 @@ export async function renderPlanPanel(force = false) {
   const info = [
     p.tier ? `Palier API : ${p.tier}` : "",
     limits.length ? `Limites de ${state.selectedModel} : ${limits.map((l) => `${fmt(l.amount, 0)} ${l.type}`).join(" · ")}` : "",
-    p.keyExpiration ? `Clé valable jusqu'au ${day(p.keyExpiration)}` : "",
+    p.keyExpiration ? `Clave válida hasta el ${day(p.keyExpiration)}` : "",
   ].filter(Boolean);
   box.innerHTML = rows.join("") + (info.length ? `<p class="muted small">${info.map(escapeHtml).join("<br>")}</p>` : "");
   status.className = p.accessPermitted === false || p.adminError ? "small error" : "muted small";
   status.textContent =
     p.accessPermitted === false
-      ? "Cette clé ne peut plus consommer : solde épuisé ou limite de la clé atteinte."
+      ? "Esta clave ya no puede consumir: saldo agotado o límite de la clave alcanzado."
       : p.adminError
-        ? `Clé ADMIN : ${p.adminError}`
-        : `Actualisé à ${new Date(fetchedAt).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}${p.admin ? "" : " · ajoutez une clé ADMIN pour le pourcentage DIEM et les crédits reçus"}`;
+        ? `Clave ADMIN: ${p.adminError}`
+        : `Actualizado a las ${new Date(fetchedAt).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" })}${p.admin ? "" : " · añade una clave ADMIN para el porcentaje DIEM y los créditos recibidos"}`;
 }
 
 let analyticsSeq = 0;
@@ -153,10 +153,10 @@ export async function renderAnalytics(lookback: string) {
   const seq = ++analyticsSeq;
   const box = $("#analytics");
   if (!plan?.admin) {
-    box.innerHTML = '<p class="muted small">Le relevé facturé nécessite une clé ADMIN (ci-dessus).</p>';
+    box.innerHTML = '<p class="muted small">La factura requiere una clave ADMIN (arriba).</p>';
     return;
   }
-  box.innerHTML = '<p class="muted small">Lecture du relevé…</p>';
+  box.innerHTML = '<p class="muted small">Leyendo la factura…</p>';
   let a: UsageAnalytics;
   try {
     a = await api.usageAnalytics(lookback);
@@ -181,7 +181,7 @@ export async function renderAnalytics(lookback: string) {
     .map((m) => `<tr><td>${escapeHtml(m.modelName)}</td><td>${fmt(m.totalUnits, 0)} ${escapeHtml(m.unitType)}</td><td>${usd(m.totalUsd)}</td><td>${m.totalDiem ? fmt(m.totalDiem) : "—"}</td></tr>`)
     .join("");
   box.innerHTML = `
-    <p class="small"><strong>${usd(totalUsd)}</strong>${totalDiem ? ` + <strong>${fmt(totalDiem)} DIEM</strong>` : ""} facturés sur ${escapeHtml(a.lookback.replace("d", " jours"))} <span class="muted">(crédits du forfait compris)</span></p>
+    <p class="small"><strong>${usd(totalUsd)}</strong>${totalDiem ? ` + <strong>${fmt(totalDiem)} DIEM</strong>` : ""} facturados en ${escapeHtml(a.lookback.replace("d", " días"))} <span class="muted">(créditos del plan incluidos)</span></p>
     <div class="an-days" aria-label="Consommation par jour">${days}</div>
-    ${models ? `<table class="usage"><thead><tr><th>Modèle</th><th>Volume</th><th>USD</th><th>DIEM</th></tr></thead><tbody>${models}</tbody></table>` : '<p class="muted small">Aucune consommation sur la période.</p>'}`;
+    ${models ? `<table class="usage"><thead><tr><th>Modelo</th><th>Volumen</th><th>USD</th><th>DIEM</th></tr></thead><tbody>${models}</tbody></table>` : '<p class="muted small">Sin consumo en el periodo.</p>'}`;
 }

@@ -19,7 +19,7 @@ import { runWebTurn, sendWeb, stopWeb } from "./web-run";
 
 const MAX_CHAT_STEPS = 15;
 const MAX_AUTO_CONTINUE = 2;
-const AUTO_CONTINUE_TEXT = "Continue : exécute directement les actions annoncées avec les outils, sans les décrire.";
+const AUTO_CONTINUE_TEXT = "Continúa: ejecuta directamente las acciones anunciadas con las herramientas, sin describirlas.";
 
 // ---------------------------------------------------------------- envoi et boucle d'agent
 
@@ -30,7 +30,7 @@ export async function saveCurrent() {
     await api.saveConversation(state.current);
     await refreshConvs();
   } catch (e) {
-    toast(`Sauvegarde impossible : ${errMsg(e)}`, true);
+    toast(`No se pudo guardar: ${errMsg(e)}`, true);
   }
 }
 
@@ -45,7 +45,7 @@ export async function send() {
 
   const o = opts();
   if (o.kind === "code" && !o.workspace) {
-    toast("Choisissez d'abord le dossier de travail : local ou serveur SSH.", true);
+    toast("Elige primero la carpeta de trabajo: local o servidor SSH.", true);
     return toggleWsMenu(true);
   }
   const model = state.selectedModel;
@@ -55,8 +55,8 @@ export async function send() {
   if (media && !allowed) {
     toast(
       media === "video"
-        ? "Vidéo : joignez au plus une image de départ, sans autre fichier."
-        : "La génération n'utilise pas les pièces jointes : retirez-les ou revenez au mode texte.",
+        ? "Vídeo: adjunta como mucho una imagen de inicio, sin otro archivo."
+        : "La generación no usa los adjuntos: quítalos o vuelve al modo texto.",
       true,
     );
     return;
@@ -64,14 +64,14 @@ export async function send() {
   if (!media && modelInfo(model)?.e2ee && (images.length || o.kind === "code")) {
     toast(
       o.kind === "code"
-        ? "Les modèles chiffrés de bout en bout (🔐) n'ont pas accès aux outils : choisissez un autre modèle pour l'agent de code."
-        : "Les modèles chiffrés de bout en bout (🔐) n'acceptent que du texte : retirez les images.",
+        ? "Los modelos cifrados de extremo a extremo (🔐) no tienen acceso a las herramientas: elige otro modelo para el agente de código."
+        : "Los modelos cifrados de extremo a extremo (🔐) solo aceptan texto: quita las imágenes.",
       true,
     );
     return;
   }
   if (!media && images.length && modelInfo(model)?.vision === false) {
-    toast(`Le modèle ${model} ne gère pas les images : choisissez un modèle marqué « vision ».`, true);
+    toast(`El modelo ${model} no admite imágenes: elige un modelo marcado como «vision».`, true);
     return;
   }
 
@@ -157,11 +157,11 @@ export function renderActivity() {
   if (a) {
     const now = Date.now();
     const wait = a.until ? ` ${Math.max(0, Math.ceil((a.until - now) / 1000))} s` : "";
-    const step = a.maxSteps > 1 ? ` · étape ${a.step}/${a.maxSteps}` : "";
+    const step = a.maxSteps > 1 ? ` · paso ${a.step}/${a.maxSteps}` : "";
     el.activity.className = "activity busy";
     el.activity.innerHTML = `<span class="pulse"></span><strong>${escapeHtml(a.phase)}${wait}</strong>${
       a.detail ? `<span class="act-detail">${escapeHtml(a.detail)}</span>` : ""
-    }<span class="act-meta">${fmtDuration(now - a.since)} · total ${fmtDuration(now - a.runStart)}${step}</span><span class="act-hint">Échap pour arrêter</span>`;
+    }<span class="act-meta">${fmtDuration(now - a.since)} · total ${fmtDuration(now - a.runStart)}${step}</span><span class="act-hint">Esc para detener</span>`;
     el.activity.hidden = false;
   } else if (done) {
     const icon = done.kind === "done" ? "✓" : done.kind === "stopped" ? "■" : "⚠";
@@ -202,21 +202,21 @@ export function renderUsage() {
   }`;
   el.ctxMeter.title =
     `Contexte : ${ctx.exact ? "" : "≈ "}${fmtTokens(ctx.tokens)} tokens` +
-    (max ? ` sur ${fmtTokens(max)} (${pct} %), reste ${fmtTokens(Math.max(0, max - ctx.tokens))}` : " (taille max du modèle inconnue)") +
-    (c.compaction ? `\nHistorique compacté le ${new Date(c.compaction.at).toLocaleString("fr-FR")}` : "") +
-    (state.settings.autoCompactPercent ? `\nCompaction automatique à ${state.settings.autoCompactPercent} %` : "") +
-    "\nCliquer pour compacter maintenant (résumé de l'historique)";
+    (max ? ` sur ${fmtTokens(max)} (${pct} %), reste ${fmtTokens(Math.max(0, max - ctx.tokens))}` : " (tamaño máx. del modelo desconocido)") +
+    (c.compaction ? `\nHistorial compactado el ${new Date(c.compaction.at).toLocaleString("es-ES")}` : "") +
+    (state.settings.autoCompactPercent ? `\nCompactación automática al ${state.settings.autoCompactPercent} %` : "") +
+    "\nHaz clic para compactar ahora (resumen del historial)";
   const u = conversationUsage(c, state.settings);
   el.usageInfo.hidden = u.promptTokens + u.completionTokens === 0;
-  el.usageInfo.textContent = `${fmtTokens(u.promptTokens + u.completionTokens)} tokens · ${u.cost === null ? "coût ?" : fmtCost(u.cost)}`;
-  const n = (x: number) => x.toLocaleString("fr-FR");
+  el.usageInfo.textContent = `${fmtTokens(u.promptTokens + u.completionTokens)} tokens · ${u.cost === null ? "coste ?" : fmtCost(u.cost)}`;
+  const n = (x: number) => x.toLocaleString("es-ES");
   el.usageInfo.title =
-    `Consommation de cette conversation (toutes les requêtes, l'historique est renvoyé à chaque étape)\n` +
-    `Entrée : ${n(u.promptTokens)} tokens` +
-    (u.cachedTokens ? `, dont ${n(u.cachedTokens)} lus en cache (tarif réduit)` : "") +
-    (u.cacheWriteTokens ? `, dont ${n(u.cacheWriteTokens)} écrits en cache` : "") +
+    `Consumo de esta conversación (todas las solicitudes; el historial se reenvía en cada paso)\n` +
+    `Entrada: ${n(u.promptTokens)} tokens` +
+    (u.cachedTokens ? `, de los cuales ${n(u.cachedTokens)} leídos en caché (tarifa reducida)` : "") +
+    (u.cacheWriteTokens ? `, de los cuales ${n(u.cacheWriteTokens)} escritos en caché` : "") +
     `\nSortie : ${n(u.completionTokens)} tokens\n` +
-    `Coût estimé : ${fmtCost(u.cost)} (tarifs publiés par Venice, cache compris ; modifiables dans Réglages → Utilisation)`;
+    `Coste estimado: ${fmtCost(u.cost)} (tarifas publicadas por Venice, caché incluida; modificables en Ajustes → Uso)`;
 }
 
 el.ctxMeter.addEventListener("click", async () => {
@@ -227,9 +227,9 @@ el.ctxMeter.addEventListener("click", async () => {
   updateComposerState();
   try {
     await compact(c);
-    toast("Historique compacté");
+    toast("Historial compactado");
   } catch (e) {
-    toast(`Compaction impossible : ${errMsg(e)}`, true);
+    toast(`No se pudo compactar: ${errMsg(e)}`, true);
   } finally {
     state.busy = null;
     state.activity = null;
@@ -249,7 +249,7 @@ function recordUsage(conv: Conversation, model: string, u: Usage, extra: boolean
 
 /** Résume l'historique pour libérer le contexte ; les messages restent affichés. */
 async function compact(conv: Conversation) {
-  setActivity("Compaction du contexte…", "résumé de l'historique par le modèle");
+  setActivity("Compactando el contexto…", "resumen del historial por el modelo");
   const messages: ApiMessage[] = toApiMessages(conv, sysPrompt(conv));
   if (messages[messages.length - 1]?.role === "tool") messages.push({ role: "assistant", content: "(Pause.)" });
   messages.push({ role: "user", content: COMPACT_PROMPT });
@@ -265,11 +265,11 @@ async function compact(conv: Conversation) {
     (ev) => {
       if (ev.type === "delta") summary += ev.text;
       else if (ev.type === "usage") recordUsage(conv, conv.model, usageOf(ev), true);
-      else if (ev.type === "retry") setActivity("Compaction : nouvel essai dans", ev.reason, { until: Date.now() + ev.delaySecs * 1000 });
-      else if (ev.type === "done" && ev.cancelled) failed = "annulée";
+      else if (ev.type === "retry") setActivity("Compactación: nuevo intento en", ev.reason, { until: Date.now() + ev.delaySecs * 1000 });
+      else if (ev.type === "done" && ev.cancelled) failed = "cancelada";
     },
   );
-  if (failed || !summary.trim()) throw new Error(failed || "résumé vide");
+  if (failed || !summary.trim()) throw new Error(failed || "resumen vacío");
   conv.compaction = { summary: summary.trim(), upto: conv.messages.length, at: Date.now() };
   await saveCurrent();
 }
@@ -291,7 +291,7 @@ async function streamTurn(conv: Conversation, msg: Message, tools: Awaited<Retur
   if (state.busy) Object.assign(state.busy, { requestId, msgId: msg.id });
   const messages = toApiMessages({ ...conv, messages: conv.messages.filter((m) => m !== msg) }, sysPrompt(conv));
   const e2ee = !!modelInfo(conv.model)?.e2ee;
-  setActivity(e2ee ? "Vérification de l'enclave et chiffrement…" : "Envoi de la requête…", conv.model);
+  setActivity(e2ee ? "Verificando el enclave y cifrando…" : "Enviando la solicitud…", conv.model);
   let ok = true;
   try {
     await api.chat(
@@ -313,19 +313,19 @@ async function streamTurn(conv: Conversation, msg: Message, tools: Awaited<Retur
         switch (ev.type) {
           case "e2ee":
             msg.e2ee = ev.attestation;
-            setActivity("Enclave vérifiée", "chiffrement de bout en bout");
+            setActivity("Enclave verificado", "chiffrement de bout en bout");
             break;
           case "citations":
             msg.citations = ev.items;
-            setActivity("Recherche web…", `${ev.items.length} source(s)`);
+            setActivity("Búsqueda web…", `${ev.items.length} source(s)`);
             break;
           case "delta":
             msg.content += ev.text;
-            setActivity("Rédaction…", `≈ ${fmtTokens(Math.round(msg.content.length / 3.5))} tokens`);
+            setActivity("Redactando…", `≈ ${fmtTokens(Math.round(msg.content.length / 3.5))} tokens`);
             break;
           case "reasoning":
             msg.reasoning = (msg.reasoning ?? "") + ev.text;
-            setActivity("Réflexion…", `≈ ${fmtTokens(Math.round(msg.reasoning.length / 3.5))} tokens`);
+            setActivity("Razonando…", `≈ ${fmtTokens(Math.round(msg.reasoning.length / 3.5))} tokens`);
             break;
           case "usage":
             msg.usage = usageOf(ev);
@@ -333,7 +333,7 @@ async function streamTurn(conv: Conversation, msg: Message, tools: Awaited<Retur
             break;
           case "toolCalls":
             msg.toolCalls = ev.calls.map((c) => ({ ...c, status: "queued" as const }));
-            setActivity("Préparation des actions…", `${ev.calls.length} appel(s) d'outil`);
+            setActivity("Preparando las acciones…", `${ev.calls.length} appel(s) d'outil`);
             break;
           case "retry":
             setActivity("Nouvel essai dans", `${ev.reason} · tentative ${ev.attempt + 1}/${ev.maxAttempts}`, {
@@ -346,7 +346,7 @@ async function streamTurn(conv: Conversation, msg: Message, tools: Awaited<Retur
               ok = false;
             }
             if (ev.finishReason === "length") {
-              msg.error = "Réponse tronquée (limite de tokens atteinte).";
+              msg.error = "Respuesta truncada (límite de tokens alcanzado).";
               ok = false;
             }
             break;
@@ -363,7 +363,7 @@ async function streamTurn(conv: Conversation, msg: Message, tools: Awaited<Retur
     // Appels d'outils jamais exécutés : on les marque pour garder un historique valide.
     for (const tc of msg.toolCalls ?? []) {
       tc.status = "denied";
-      tc.result = "Non exécuté (interrompu).";
+      tc.result = "No ejecutado (interrumpido).";
     }
   }
   return ok && !state.busy?.stopped;
@@ -404,7 +404,7 @@ async function streamCompare(conv: Conversation, msg: Message, model: string) {
   } catch (e) {
     cmp.error = errMsg(e);
   }
-  if (!cmp.content && !cmp.error) cmp.error = "Réponse vide du modèle.";
+  if (!cmp.content && !cmp.error) cmp.error = "Respuesta vacía del modelo.";
   rerenderMessage(msg);
 }
 
@@ -433,7 +433,7 @@ export async function runToolCalls(conv: Conversation, msg: Message): Promise<"o
       rerenderMessage(msg, true);
     };
     if (state.busy?.stopped) {
-      skipRest("Non exécuté : arrêté par l'utilisateur.");
+      skipRest("No ejecutado: detenido por el usuario.");
       return "stopped";
     }
 
@@ -453,7 +453,7 @@ export async function runToolCalls(conv: Conversation, msg: Message): Promise<"o
         } catch (e) {
           // Modification impossible (texte introuvable…) : on renvoie l'erreur au modèle sans déranger l'utilisateur.
           tc.status = "error";
-          tc.result = `Erreur : ${errMsg(e)}`;
+          tc.result = `Error: ${errMsg(e)}`;
           rerenderMessage(msg, true);
           continue;
         }
@@ -461,13 +461,13 @@ export async function runToolCalls(conv: Conversation, msg: Message): Promise<"o
       tc.status = "pending";
       rerenderMessage(msg, true);
       scrollBottom();
-      setActivity("En attente de votre approbation", toolLabel(tc));
+      setActivity("Esperando tu aprobación", toolLabel(tc));
       notifyAttention();
       const decision = await waitApproval(tc);
       if (decision === "deny") {
         tc.status = "denied";
-        tc.result = "L'utilisateur a refusé cette action. Arrête-toi et demande-lui comment procéder.";
-        skipRest("Non exécuté : une action précédente a été refusée.");
+        tc.result = "El usuario ha rechazado esta acción. Detente y pregúntale cómo proceder.";
+        skipRest("No ejecutado: una acción anterior fue rechazada.");
         return state.busy?.stopped ? "stopped" : "denied";
       }
       if (decision === "always") {
@@ -485,7 +485,7 @@ export async function runToolCalls(conv: Conversation, msg: Message): Promise<"o
 
     tc.status = "running";
     rerenderMessage(msg, true);
-    setActivity("Exécution", toolLabel(tc));
+    setActivity("Ejecución", toolLabel(tc));
     const requestId = uid();
     if (state.busy) Object.assign(state.busy, { requestId, msgId: msg.id });
     try {
@@ -494,7 +494,7 @@ export async function runToolCalls(conv: Conversation, msg: Message): Promise<"o
       tc.status = out.isError ? "error" : "done";
       if (out.diff) tc.diff = out.diff;
     } catch (e) {
-      tc.result = `Erreur : ${errMsg(e)}`;
+      tc.result = `Error: ${errMsg(e)}`;
       tc.status = "error";
     }
     rerenderMessage(msg, true);
@@ -508,7 +508,7 @@ export async function runToolCalls(conv: Conversation, msg: Message): Promise<"o
 /** Attire l'attention si la fenêtre n'a pas le focus (approbation requise). */
 function notifyAttention() {
   if (document.hasFocus()) return;
-  document.title = "⏸ Approbation requise — Venice Desktop";
+  document.title = "⏸ Aprobación requerida — Venice Desktop";
   window.addEventListener("focus", () => (document.title = "Venice Desktop"), { once: true });
 }
 
@@ -520,7 +520,7 @@ export async function runAgent() {
   const runStart = Date.now();
   state.busy = { requestId: "", msgId: "", stopped: false };
   state.lastRun = null;
-  state.activity = { phase: "Préparation…", since: runStart, runStart, step: 1, maxSteps };
+  state.activity = { phase: "Preparando…", since: runStart, runStart, step: 1, maxSteps };
   clearInterval(activityTimer);
   activityTimer = window.setInterval(renderActivity, 1000);
   updateComposerState();
@@ -529,7 +529,7 @@ export async function runAgent() {
   if (conv.projectId && findProject(conv.projectId)?.files.length) {
     // Gros projets : seuls les extraits pertinents pour la dernière question sont joints.
     const question = [...conv.messages].reverse().find((m) => m.role === "user" && !m.auto)?.content ?? "";
-    setActivity("Recherche dans les fichiers du projet…");
+    setActivity("Buscando en los archivos del proyecto…");
     try {
       state.projectCtx.set(conv.id, await api.projectContext(conv.projectId, question));
     } catch {
@@ -558,7 +558,7 @@ export async function runAgent() {
   try {
     for (let step = 1; ; step++) {
       if (step > maxSteps) {
-        outcome = { kind: "limit", text: `Limite de ${maxSteps} étapes atteinte (réglable dans Réglages → Code).`, canContinue: true };
+        outcome = { kind: "limit", text: `Límite de ${maxSteps} pasos alcanzado (ajustable en Ajustes → Código).`, canContinue: true };
         break;
       }
       steps = step;
@@ -568,7 +568,7 @@ export async function runAgent() {
           await compact(conv);
           renderConversation();
         } catch (e) {
-          toast(`Compaction automatique impossible : ${errMsg(e)}`, true);
+          toast(`No se pudo compactar automáticamente: ${errMsg(e)}`, true);
         }
       }
       const msg: Message = { id: uid(), role: "assistant", content: "", model: conv.model, createdAt: Date.now() };
@@ -580,17 +580,17 @@ export async function runAgent() {
       const ok = await streamTurn(conv, msg, tools);
       await cmp;
       if (!msg.content && !msg.reasoning && !msg.toolCalls?.length && !msg.error && !msg.cancelled) {
-        msg.error = "Réponse vide du modèle.";
+        msg.error = "Respuesta vacía del modelo.";
       }
       rerenderMessage(msg, true);
       await saveCurrent();
       renderUsage();
       if (!ok) {
         outcome = state.busy?.stopped || msg.cancelled
-          ? { kind: "stopped", text: "Arrêté à votre demande.", canContinue: true }
-          : msg.error?.startsWith("Réponse tronquée")
-            ? { kind: "truncated", text: "Réponse coupée : limite de tokens de sortie atteinte (réglage « Tokens max »).", canContinue: true }
-            : { kind: "error", text: `Interrompu par une erreur : ${msg.error ?? "inconnue"}`, canContinue: true };
+          ? { kind: "stopped", text: "Detenido a petición tuya.", canContinue: true }
+          : msg.error?.startsWith("Respuesta truncada")
+            ? { kind: "truncated", text: "Respuesta cortada: límite de tokens de salida alcanzado (ajuste «Tokens máx.»).", canContinue: true }
+            : { kind: "error", text: `Interrumpido por un error: ${msg.error ?? "desconocida"}`, canContinue: true };
         break;
       }
       if (!msg.toolCalls?.length) {
@@ -605,11 +605,11 @@ export async function runAgent() {
       }
       const res = await runToolCalls(conv, msg);
       if (res === "denied") {
-        outcome = { kind: "denied", text: "En pause : vous avez refusé une action. Donnez vos consignes pour continuer.", canContinue: false };
+        outcome = { kind: "denied", text: "En pausa: has rechazado una acción. Da tus instrucciones para continuar.", canContinue: false };
         break;
       }
       if (res === "stopped") {
-        outcome = { kind: "stopped", text: "Arrêté à votre demande.", canContinue: true };
+        outcome = { kind: "stopped", text: "Detenido a petición tuya.", canContinue: true };
         break;
       }
     }
@@ -617,9 +617,9 @@ export async function runAgent() {
     const elapsed = fmtDuration(Date.now() - runStart);
     if (outcome.kind === "done") {
       const u = conversationUsage(conv, state.settings);
-      outcome.text = `Terminé en ${elapsed} · ${steps} étape${steps > 1 ? "s" : ""} · ${fmtTokens(u.promptTokens + u.completionTokens)} tokens dans la conversation`;
+      outcome.text = `Terminado en ${elapsed} · ${steps} paso${steps > 1 ? "s" : ""} · ${fmtTokens(u.promptTokens + u.completionTokens)} tokens en la conversación`;
     } else {
-      outcome.text += ` (${elapsed}, ${steps} étape${steps > 1 ? "s" : ""})`;
+      outcome.text += ` (${elapsed}, ${steps} paso${steps > 1 ? "s" : ""})`;
     }
     state.lastRun = { ...outcome, convId: conv.id };
     state.busy = null;
@@ -691,10 +691,10 @@ export async function runMediaJob(
   } catch (e) {
     if (state.busy?.stopped) {
       msg.cancelled = true;
-      outcome = { kind: "stopped", text: "Arrêté à votre demande.", canContinue: false };
+      outcome = { kind: "stopped", text: "Detenido a petición tuya.", canContinue: false };
     } else {
       msg.error = errMsg(e);
-      outcome = { kind: "error", text: `Échec : ${msg.error}`, canContinue: false };
+      outcome = { kind: "error", text: `Error: ${msg.error}`, canContinue: false };
     }
   }
   state.lastRun = { ...outcome, convId: conv.id };
@@ -720,10 +720,10 @@ export async function runImage() {
   const variants = Math.min(4, Math.max(1, state.imageVariants || state.settings.imageVariants || 1));
   // Graine choisie (réutilisée) ou tirée au hasard, gardée pour pouvoir la réutiliser.
   const seed = state.lockedSeed ?? Math.floor(Math.random() * 2 ** 31);
-  await runMediaJob("Génération de l'image…", info?.name ?? model, model, async (requestId, msg) => {
+  await runMediaJob("Generando la imagen…", info?.name ?? model, model, async (requestId, msg) => {
     const limit = info?.constraints?.promptCharacterLimit;
-    if (!prompt) throw new Error("Décrivez l'image à générer.");
-    if (limit && prompt.length > limit) throw new Error(`Description trop longue pour ${model} : ${prompt.length} caractères, ${limit} au maximum.`);
+    if (!prompt) throw new Error("Describe la imagen a generar.");
+    if (limit && prompt.length > limit) throw new Error(`Descripción demasiado larga para ${model} : ${prompt.length} caracteres, ${limit} como máximo.`);
     const res = await api.generateImage(requestId, {
       model,
       prompt,
@@ -738,7 +738,7 @@ export async function runImage() {
     msg.seed = seed;
     if (res.blurred) msg.blurred = true;
     const cost = info?.imagePrice ? ` · ${fmtCost(info.imagePrice * res.images.length)}` : "";
-    return `${res.images.length > 1 ? `${res.images.length} images générées` : "Image générée"}${cost}${res.blurred ? " · floutée par le mode sûr (Réglages → Outils)" : ""}`;
+    return `${res.images.length > 1 ? `${res.images.length} imágenes generadas` : "Image générée"}${cost}${res.blurred ? " · difuminada por el modo seguro (Ajustes → Herramientas)" : ""}`;
   });
 }
 
@@ -766,7 +766,7 @@ export async function runQueued(kind: "video" | "music") {
     const image = last?.images?.[0];
     if (image) request.image_url = image;
     if (c.model_type === "image-to-video" && !image) {
-      toast("Ce modèle anime une image : joignez l'image de départ.", true);
+      toast("Este modelo anima una imagen: adjunta la imagen de inicio.", true);
       return;
     }
   } else {
@@ -779,27 +779,27 @@ export async function runQueued(kind: "video" | "music") {
     if (o.instrumental && spec.supports_force_instrumental) request.force_instrumental = true;
   }
   let quote: number | undefined;
-  await runMediaJob(kind === "video" ? "Génération de la vidéo…" : "Génération de l'audio…", info?.name ?? model, model, async (requestId, msg) => {
-    if (!prompt && !request.image_url) throw new Error("Décrivez ce qu'il faut générer.");
+  await runMediaJob(kind === "video" ? "Generando el vídeo…" : "Generando el audio…", info?.name ?? model, model, async (requestId, msg) => {
+    if (!prompt && !request.image_url) throw new Error("Describe lo que hay que generar.");
     const ref = await api.generateMedia(requestId, kind === "video" ? "video" : "audio", request, (p) => {
       if (p.stage === "quote") quote = p.quote;
       const cost = quote ? ` · ${fmtCost(quote)}` : "";
-      if (p.stage === "queued") setActivity(kind === "video" ? "Vidéo en file d'attente…" : "Audio en file d'attente…", `${info?.name ?? model}${cost}`);
+      if (p.stage === "queued") setActivity(kind === "video" ? "Vídeo en cola…" : "Audio en cola…", `${info?.name ?? model}${cost}`);
       if (p.stage === "processing") {
         const eta = p.average ? ` sur ~${Math.round(p.average / 1000)} s` : "";
-        setActivity(kind === "video" ? "Génération de la vidéo…" : "Génération de l'audio…", `${Math.round((p.elapsed ?? 0) / 1000)} s${eta}${cost}`);
+        setActivity(kind === "video" ? "Generando el vídeo…" : "Generando el audio…", `${Math.round((p.elapsed ?? 0) / 1000)} s${eta}${cost}`);
       }
     });
     msg.media = { ...ref, kind: kind === "video" ? "video" : "audio" };
-    return `${kind === "video" ? "Vidéo générée" : "Audio généré"}${quote ? ` · ${fmtCost(quote)}` : ""}`;
+    return `${kind === "video" ? "Vídeo generado" : "Audio generado"}${quote ? ` · ${fmtCost(quote)}` : ""}`;
   });
 }
 
 const TRANSFORM_LABEL = {
-  upscale2: "Agrandir ×2",
-  upscale4: "Agrandir ×4",
-  background: "Supprimer l'arrière-plan",
-  edit: "Modifier",
+  upscale2: "Ampliar ×2",
+  upscale4: "Ampliar ×4",
+  background: "Quitar el fondo",
+  edit: "Editar",
 } as const;
 export type ImageOp = keyof typeof TRANSFORM_LABEL;
 
@@ -807,13 +807,13 @@ export type ImageOp = keyof typeof TRANSFORM_LABEL;
 export async function runTransform(op: ImageOp, src: string, prompt = ""): Promise<string | null> {
   const conv = state.current;
   if (!conv || state.busy) return null;
-  const label = op === "edit" ? `Modifier l'image : ${prompt}` : TRANSFORM_LABEL[op];
+  const label = op === "edit" ? `Editar la imagen: ${prompt}` : TRANSFORM_LABEL[op];
   const model = op === "edit" ? state.settings.imageEditModel || autoModel("edit") : op === "background" ? "background-remove" : "upscale";
   // L'image d'origine accompagne la demande, mais n'est jamais envoyée au modèle de texte.
   conv.messages.push({ id: uid(), role: "user", content: label, createdAt: Date.now(), images: [src], imageOp: true });
   const msg = await runMediaJob(`${TRANSFORM_LABEL[op]}…`, op === "edit" ? model : "", model, async (requestId, m) => {
     m.generated = [await api.transformImage(requestId, { op, image: src, prompt, model })];
-    return TRANSFORM_LABEL[op] === "Modifier" ? "Image modifiée" : `${TRANSFORM_LABEL[op]} : terminé`;
+    return TRANSFORM_LABEL[op] === "Editar" ? "Imagen modificada" : `${TRANSFORM_LABEL[op]}: terminado`;
   });
   return msg?.generated?.[0] ?? null;
 }
@@ -854,7 +854,7 @@ el.modelSelect.addEventListener("change", () => {
 el.exportBtn.addEventListener("click", async () => {
   if (!state.current) return;
   try {
-    if (await api.exportConversation(state.current.id)) toast("Conversation exportée");
+    if (await api.exportConversation(state.current.id)) toast("Conversación exportada");
   } catch (e) {
     toast(errMsg(e), true);
   }

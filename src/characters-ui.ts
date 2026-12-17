@@ -14,7 +14,7 @@ let seq = 0;
 
 async function load() {
   const mine = ++seq;
-  list.innerHTML = '<p class="muted small">Chargement…</p>';
+  list.innerHTML = '<p class="muted small">Cargando…</p>';
   try {
     const found = await api.listCharacters(search.value);
     if (mine !== seq) return;
@@ -29,7 +29,7 @@ async function load() {
             </button>`,
           )
           .join("")
-      : '<p class="muted small">Aucun personnage trouvé.</p>';
+      : '<p class="muted small">No se encontró ningún personaje.</p>';
   } catch (e) {
     if (mine === seq) list.innerHTML = `<p class="small error">${escapeHtml(errMsg(e))}</p>`;
   }

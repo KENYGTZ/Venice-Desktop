@@ -104,14 +104,14 @@ async function run(op: Parameters<Transform>[0], prompt?: string) {
   if (!transform || busy) return;
   busy = true;
   dlg.classList.add("busy");
-  status.textContent = op === "edit" ? "Modification en cours…" : op === "background" ? "Détourage en cours…" : "Agrandissement en cours…";
+  status.textContent = op === "edit" ? "Modification en cours…" : op === "background" ? "Recortando el fondo…" : "Agrandissement en cours…";
   try {
     const result = await transform(op, img.src, prompt);
     if (result) {
       img.src = result;
-      status.textContent = "Terminé : résultat ajouté à la conversation";
+      status.textContent = "Listo: resultado añadido a la conversación";
     } else {
-      status.textContent = "Échec (voir la conversation)";
+      status.textContent = "Error (mira la conversación)";
     }
   } finally {
     busy = false;
@@ -156,7 +156,7 @@ dlg.addEventListener("click", async (e) => {
     case "save":
       if (!saveName) return;
       try {
-        if (await api.saveImage(img.src, saveName)) toast("Image enregistrée");
+        if (await api.saveImage(img.src, saveName)) toast("Imagen guardada");
       } catch (err) {
         toast(errMsg(err), true);
       }

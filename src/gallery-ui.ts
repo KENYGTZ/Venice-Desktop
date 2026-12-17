@@ -24,7 +24,7 @@ function render() {
           </button>`,
         )
         .join("")
-    : `<p class="muted small">${items.length ? "Aucune image ne correspond." : "Aucune image générée pour l'instant (bouton « Image » de la zone de saisie)."}</p>`;
+    : `<p class="muted small">${items.length ? "Ninguna imagen coincide." : "Todavía no hay imágenes generadas (botón «Imagen» de la zona de escritura)."}</p>`;
 }
 
 search.addEventListener("input", render);
@@ -43,7 +43,7 @@ grid.addEventListener("click", (e) => {
 
 export async function openGallery() {
   dlg.showModal();
-  grid.innerHTML = '<p class="muted small">Chargement…</p>';
+  grid.innerHTML = '<p class="muted small">Cargando…</p>';
   try {
     items = await api.listGallery();
     render();

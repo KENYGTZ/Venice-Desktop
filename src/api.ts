@@ -641,7 +641,7 @@ export const api = {
       maxTokens: number | null;
       tools: ToolDef["definition"][];
       toolChoice?: "auto" | "none";
-      /** Recherche web intégrée de Venice. */
+      /** Búsqueda web intégrée de Venice. */
       webSearch?: boolean;
       reasoningEffort?: string | null;
       characterSlug?: string | null;

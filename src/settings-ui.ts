@@ -104,8 +104,8 @@ function presetEditor(box: HTMLElement, addBtn: HTMLElement, opts: { withDefault
             (p, i) => `<div class="prompt-row" data-i="${i}">
             <div class="row">
               <input data-f="name" value="${escapeHtml(p.name)}" placeholder="${escapeHtml(opts.namePh)}" spellcheck="false" />
-              ${opts.withDefault ? `<label class="check"><input type="checkbox" data-f="default"${p.id === def ? " checked" : ""} /> par défaut</label>` : ""}
-              <button type="button" class="btn-ghost sm danger" data-del title="Supprimer">Supprimer</button>
+              ${opts.withDefault ? `<label class="check"><input type="checkbox" data-f="default"${p.id === def ? " checked" : ""} /> por defecto</label>` : ""}
+              <button type="button" class="btn-ghost sm danger" data-del title="Eliminar">Supprimer</button>
             </div>
             <textarea data-f="text" rows="3" placeholder="${escapeHtml(opts.textPh)}">${escapeHtml(p.text)}</textarea>
           </div>`,
@@ -155,20 +155,20 @@ function presetEditor(box: HTMLElement, addBtn: HTMLElement, opts: { withDefault
 const promptEditor = presetEditor(s.prompts, $("#s-prompt-add"), {
   withDefault: true,
   namePh: "Nom (ex. : Admin Linux, Traducteur…)",
-  textPh: "Ex. : Tu es un administrateur système Linux expérimenté. Réponds en français, avec des commandes prêtes à copier.",
-  empty: "Aucune instruction enregistrée.",
+  textPh: "P. ej.: Eres un administrador de sistemas Linux con experiencia. Responde en español, con comandos listos para copiar.",
+  empty: "Sin instrucciones guardadas.",
 });
 const templateEditor = presetEditor($("#s-templates"), $("#s-template-add"), {
   withDefault: false,
   namePh: "Nom court (ex. : resume, mail, revue)",
-  textPh: "Ex. : Résume le texte suivant en 5 points clés :",
-  empty: "Aucun modèle de message.",
+  textPh: "P. ej.: Resume el siguiente texto en 5 puntos clave:",
+  empty: "Sin plantillas de mensaje.",
 });
 
 function renderShellInfo() {
   const p = state.platform;
   s.shellWrap.hidden = p.os !== "windows";
-  s.shellInfo.innerHTML = `Shell utilisé par l'agent : <strong>${escapeHtml(p.shell)}</strong>${p.shellPath ? ` — <code>${escapeHtml(p.shellPath)}</code>` : ""}${
+  s.shellInfo.innerHTML = `Shell usado por el agente: <strong>${escapeHtml(p.shell)}</strong>${p.shellPath ? ` — <code>${escapeHtml(p.shellPath)}</code>` : ""}${
     p.os === "windows" && !/bash/i.test(p.shell)
       ? '<br>Conseil : installez <a href="https://git-scm.com/download/win" data-external>Git pour Windows</a> pour que l\'agent dispose de bash, la syntaxe que les modèles maîtrisent le mieux.'
       : ""
@@ -187,7 +187,7 @@ function parsePrices(text: string): Settings["prices"] {
     const line = raw.trim();
     if (!line || line.startsWith("#")) continue;
     const m = line.match(/^([\w.:-]+)\s*=\s*([\d.,]+)\s*\/\s*([\d.,]+)$/);
-    if (!m) throw new Error(`Tarifs, ligne ${n + 1} : format attendu « préfixe = entrée / sortie »`);
+    if (!m) throw new Error(`Tarifas, línea ${n + 1}: formato esperado «prefijo = entrada / salida»`);
     out[m[1]] = [Number(m[2].replace(",", ".")), Number(m[3].replace(",", "."))];
   }
   return out;
@@ -196,20 +196,20 @@ function parsePrices(text: string): Settings["prices"] {
 async function renderUsageTab() {
   const log = await api.getUsage().catch(() => ({}));
   const { rows, total, unknown } = aggregate(log, Number(s.usagePeriod.value), state.settings);
-  s.usageTotal.textContent = rows.length ? `Total estimé : ${fmtCost(total)}${unknown ? " (+ modèles sans tarif)" : ""}` : "";
+  s.usageTotal.textContent = rows.length ? `Total estimado: ${fmtCost(total)}${unknown ? " (+ modelos sin tarifa)" : ""}` : "";
   s.usageTable.innerHTML = rows.length
-    ? `<table class="usage"><thead><tr><th>Modèle</th><th>Requêtes</th><th>Entrée</th><th>Sortie</th><th>Coût estimé</th></tr></thead><tbody>${rows
-        .map((r) => `<tr><td><code>${escapeHtml(r.model)}</code></td><td>${r.requests}</td><td title="${r.cached ? `dont ${r.cached.toLocaleString("fr-FR")} lus en cache (tarif réduit)` : ""}">${fmtTokens(r.prompt)}${r.cached ? ` <span class="muted">(${Math.round((r.cached / r.prompt) * 100)} % cache)</span>` : ""}</td><td>${fmtTokens(r.completion)}</td><td>${r.cost === null ? "tarif inconnu" : fmtCost(r.cost)}</td></tr>`)
+    ? `<table class="usage"><thead><tr><th>Modelo</th><th>Solicitudes</th><th>Entrada</th><th>Salida</th><th>Coste estimado</th></tr></thead><tbody>${rows
+        .map((r) => `<tr><td><code>${escapeHtml(r.model)}</code></td><td>${r.requests}</td><td title="${r.cached ? `de los cuales ${r.cached.toLocaleString("es-ES")} leídos en caché (tarifa reducida)` : ""}">${fmtTokens(r.prompt)}${r.cached ? ` <span class="muted">(${Math.round((r.cached / r.prompt) * 100)} % cache)</span>` : ""}</td><td>${fmtTokens(r.completion)}</td><td>${r.cost === null ? "tarifa desconocida" : fmtCost(r.cost)}</td></tr>`)
         .join("")}</tbody></table>`
-    : '<p class="muted small">Aucune consommation enregistrée sur cette période.</p>';
+    : '<p class="muted small">Sin consumo registrado en este periodo.</p>';
 }
 s.usagePeriod.addEventListener("change", renderUsageTab);
 
 const MCP_EXAMPLE = `{
   "mcpServers": {
-    "fichiers": {
+    "archivos": {
       "command": "npx",
-      "args": ["-y", "@modelcontextprotocol/server-filesystem", "/chemin/vers/dossier"]
+      "args": ["-y", "@modelcontextprotocol/server-filesystem", "/ruta/a/carpeta"]
     },
     "serveur-distant": {
       "url": "https://mcp.example.org/mcp",
@@ -224,10 +224,10 @@ export async function refreshKeyStatus() {
   const st = await api.keyStatus();
   state.keyConfigured = st.configured;
   s.keyStatus.textContent = !st.configured
-    ? "Aucune clé configurée."
+    ? "Sin clave configurada."
     : st.source === "keyring"
-      ? "✓ Clé enregistrée dans le trousseau du système."
-      : "✓ Clé lue depuis la variable d'environnement VENICE_API_KEY.";
+      ? "✓ Clave guardada en el llavero del sistema."
+      : "✓ Clave leída desde la variable de entorno VENICE_API_KEY.";
 }
 
 function showTab(tab: string) {
@@ -240,7 +240,7 @@ document.querySelector(".settings-tabs")!.addEventListener("click", (e) => {
   if (b) showTab(b.dataset.tab!);
 });
 
-const STATE_LABEL = { starting: "démarrage…", ready: "connecté", error: "erreur", disabled: "désactivé" };
+const STATE_LABEL = { starting: "iniciando…", ready: "conectado", error: "error", disabled: "desactivado" };
 
 function renderMcpStatus() {
   s.mcpStatus.innerHTML = state.mcp
@@ -255,8 +255,8 @@ function renderMcpStatus() {
     .join("");
   const allowed = state.settings.mcpAlwaysAllow;
   s.mcpAllowed.innerHTML = allowed.length
-    ? allowed.map((n) => `<span class="chip">${escapeHtml(n)}<button type="button" data-unallow="${escapeHtml(n)}" title="Retirer">×</button></span>`).join("")
-    : '<p class="muted small">Aucun. Utilisez « Toujours autoriser » lors d\'une demande d\'approbation.</p>';
+    ? allowed.map((n) => `<span class="chip">${escapeHtml(n)}<button type="button" data-unallow="${escapeHtml(n)}" title="Quitar">×</button></span>`).join("")
+    : '<p class="muted small">Ninguna. Usa «Permitir siempre» cuando se pida una aprobación.</p>';
 }
 
 s.mcpAllowed.addEventListener("click", (e) => {
@@ -284,7 +284,7 @@ $("#mcp-apply").addEventListener("click", async () => {
   s.error.hidden = true;
   try {
     await api.mcpSaveConfig(s.mcp.value);
-    toast("Configuration MCP appliquée");
+    toast("Configuración MCP aplicada");
     pollMcp();
   } catch (e) {
     s.error.textContent = errMsg(e);
@@ -297,8 +297,8 @@ $("#mcp-example").addEventListener("click", () => {
 
 function renderWsList() {
   s.wsList.innerHTML = state.workspaces.length
-    ? state.workspaces.map((w) => `<div class="ws-row"><code>${escapeHtml(w)}</code><button type="button" class="btn-ghost sm danger" data-forget="${escapeHtml(w)}">Retirer</button></div>`).join("")
-    : '<p class="muted small">Aucun dossier.</p>';
+    ? state.workspaces.map((w) => `<div class="ws-row"><code>${escapeHtml(w)}</code><button type="button" class="btn-ghost sm danger" data-forget="${escapeHtml(w)}">Quitar</button></div>`).join("")
+    : '<p class="muted small">Sin carpetas.</p>';
 }
 s.wsList.addEventListener("click", async (e) => {
   const w = (e.target as HTMLElement).dataset.forget;
@@ -315,12 +315,12 @@ function renderClonedVoices() {
   s.clonedVoices.innerHTML = voices
     .map(
       (v, i) => `<div class="ws-row"><span><strong>${escapeHtml(v.name)}</strong> <code>${escapeHtml(v.id)}</code> <span class="muted small">${escapeHtml(v.model)}</span></span>
-        <span class="row"><button type="button" class="btn-ghost sm" data-use-voice="${i}">Utiliser</button><button type="button" class="btn-ghost sm danger" data-rm-voice="${i}">Retirer</button></span></div>`,
+        <span class="row"><button type="button" class="btn-ghost sm" data-use-voice="${i}">Usar</button><button type="button" class="btn-ghost sm danger" data-rm-voice="${i}">Quitar</button></span></div>`,
     )
     .join("");
   const list = $<HTMLDataListElement>("#tts-voices");
   list.querySelectorAll("[data-cloned]").forEach((o) => o.remove());
-  for (const v of voices) list.insertAdjacentHTML("beforeend", `<option data-cloned value="${escapeHtml(v.id)}">${escapeHtml(v.name)} (voix clonée)</option>`);
+  for (const v of voices) list.insertAdjacentHTML("beforeend", `<option data-cloned value="${escapeHtml(v.id)}">${escapeHtml(v.name)} (voz clonada)</option>`);
 }
 
 s.clonedVoices.addEventListener("click", (e) => {
@@ -343,7 +343,7 @@ $("#s-clone-voice").addEventListener("click", () => {
   const name = $<HTMLInputElement>("#s-clone-name");
   if (!name.value.trim()) {
     name.focus();
-    return toast("Donnez d'abord un nom à la voix.", true);
+    return toast("Da primero un nombre a la voz.", true);
   }
   s.cloneFile.click();
 });
@@ -351,7 +351,7 @@ s.cloneFile.addEventListener("change", async () => {
   const file = s.cloneFile.files?.[0];
   s.cloneFile.value = "";
   if (!file) return;
-  if (file.size > 20 * 1024 * 1024) return toast("Échantillon trop volumineux (20 Mo max)", true);
+  if (file.size > 20 * 1024 * 1024) return toast("Muestra demasiado grande (20 MB máx.)", true);
   const nameInput = $<HTMLInputElement>("#s-clone-name");
   const name = nameInput.value.trim() || file.name.replace(/\.[^.]+$/, "");
   s.cloneStatus.textContent = "Clonage en cours…";
@@ -368,12 +368,12 @@ s.cloneFile.addEventListener("change", async () => {
     await api.saveSettings(state.settings);
     s.ttsVoice.value = id;
     s.ttsModel.value = model;
-    s.cloneStatus.textContent = `✓ Voix « ${name} » créée et sélectionnée.`;
+    s.cloneStatus.textContent = `✓ Voz «${name}» creada y seleccionada.`;
     nameInput.value = "";
     renderClonedVoices();
   } catch (e) {
     s.cloneStatus.textContent = "";
-    toast(`Clonage impossible : ${errMsg(e)}`, true);
+    toast(`No se pudo clonar: ${errMsg(e)}`, true);
   }
 });
 
@@ -387,7 +387,7 @@ s.webProvider.addEventListener("change", renderWebProvider);
 
 async function renderAdminKey() {
   const has = await api.adminKeyStatus().catch(() => false);
-  s.adminKeyStatus.textContent = has ? "✓ Clé ADMIN enregistrée dans le trousseau." : "Aucune clé ADMIN.";
+  s.adminKeyStatus.textContent = has ? "✓ Clave ADMIN guardada en el llavero." : "Sin clave ADMIN.";
   s.adminKey.value = "";
 }
 
@@ -403,7 +403,7 @@ s.analyticsPeriod.addEventListener("change", () => renderAnalytics(s.analyticsPe
 $("#admin-key-save").addEventListener("click", async () => {
   try {
     await api.setAdminKey(s.adminKey.value);
-    toast("Clé ADMIN enregistrée");
+    toast("Clave ADMIN guardada");
     await renderPlanTab(true);
   } catch (e) {
     toast(errMsg(e), true);
@@ -412,7 +412,7 @@ $("#admin-key-save").addEventListener("click", async () => {
 $("#admin-key-delete").addEventListener("click", async () => {
   try {
     await api.deleteAdminKey();
-    toast("Clé ADMIN supprimée");
+    toast("Clave ADMIN eliminada");
     await renderPlanTab(true);
   } catch (e) {
     toast(errMsg(e), true);
@@ -424,12 +424,12 @@ async function renderVaultStatus() {
   if (!v) return;
   s.vaultStatus.className = v.error ? "small error" : "muted small";
   s.vaultStatus.textContent = v.error
-    ? `⚠ Chiffrement inactif : ${v.error}`
+    ? `⚠ Cifrado inactivo: ${v.error}`
     : v.enabled
-      ? "✓ Données chiffrées sur cet appareil."
+      ? "✓ Datos cifrados en este dispositivo."
       : v.hasKey
-        ? "Chiffrement désactivé (les données sont en clair sur le disque)."
-        : "Chiffrement désactivé.";
+        ? "Cifrado desactivado (los datos están en claro en el disco)."
+        : "Cifrado desactivado.";
 }
 
 // ---------------------------------------------------------------- sauvegarde chiffrée
@@ -437,20 +437,20 @@ async function renderVaultStatus() {
 async function backup(action: "export" | "import", btn: HTMLButtonElement) {
   const pass = s.backupPass.value;
   if (pass.length < 12) {
-    toast("Phrase de passe : 12 caractères minimum", true);
+    toast("Frase de contraseña: 12 caracteres mínimo", true);
     return s.backupPass.focus();
   }
   btn.disabled = true;
   const label = btn.textContent;
-  btn.textContent = action === "export" ? "Chiffrement…" : "Déchiffrement…";
+  btn.textContent = action === "export" ? "Cifrando…" : "Descifrando…";
   try {
     if (action === "export") {
       const n = await api.exportBackup(pass);
-      if (n != null) toast(`Sauvegarde chiffrée : ${n} fichier(s)`);
+      if (n != null) toast(`Copia de seguridad cifrada: ${n} archivo(s)`);
     } else {
       const r = await api.importBackup(pass, s.backupSettings.checked);
       if (!r) return;
-      const msg = `Importé : ${r.conversations} conversation(s), ${r.projects} projet(s), ${r.media} média(s)${r.settings ? ", réglages" : ""}`;
+      const msg = `Importado: ${r.conversations} conversación(es), ${r.projects} proyecto(s), ${r.media} medio(s)${r.settings ? ", réglages" : ""}`;
       if (r.settings) {
         // Réglages remplacés : rechargement complet de l'interface.
         try {
@@ -480,7 +480,7 @@ $("#vault-show").addEventListener("click", async () => {
     s.vaultKey.value = await api.vaultExportKey();
     s.vaultKey.readOnly = true;
     vaultMode = "copy";
-    s.vaultKeyAction.textContent = "Copier";
+    s.vaultKeyAction.textContent = "Copiar";
     s.vaultKeyRow.hidden = false;
     s.vaultKey.select();
   } catch (e) {
@@ -490,7 +490,7 @@ $("#vault-show").addEventListener("click", async () => {
 $("#vault-restore").addEventListener("click", () => {
   s.vaultKey.value = "";
   s.vaultKey.readOnly = false;
-  s.vaultKey.placeholder = "Collez la clé de récupération";
+  s.vaultKey.placeholder = "Pega la clave de recuperación";
   vaultMode = "restore";
   s.vaultKeyAction.textContent = "Restaurer";
   s.vaultKeyRow.hidden = false;
@@ -501,7 +501,7 @@ s.vaultKeyAction.addEventListener("click", async () => {
   try {
     await api.vaultImportKey(s.vaultKey.value);
     s.vaultKeyRow.hidden = true;
-    toast("Clé restaurée");
+    toast("Clave restaurada");
     await refreshConvs();
     await loadProjects();
     renderSidebar();
@@ -570,7 +570,7 @@ export async function openSettings(tab = "general") {
   s.vaultKeyRow.hidden = true;
   renderVaultStatus();
   renderShellInfo();
-  if (!s.updateStatus.textContent) s.updateStatus.textContent = `Version installée : ${state.platform.version}`;
+  if (!s.updateStatus.textContent) s.updateStatus.textContent = `Versión instalada: ${state.platform.version}`;
   renderUsageTab();
   s.mcp.value = await api.mcpGetConfig().catch(() => "");
   s.error.hidden = true;
@@ -594,7 +594,7 @@ $("#save-key").addEventListener("click", async () => {
     fillModelSelect(s.imageModel, s.imageModel.value, { auto: true, kind: "image" });
     if (!state.current) renderWelcome();
     refreshPlan(true);
-    toast("Clé API enregistrée");
+    toast("Clave API guardada");
   } catch (e) {
     s.error.textContent = errMsg(e);
     s.error.hidden = false;
@@ -677,7 +677,7 @@ $("#settings-form").addEventListener("submit", async (e) => {
     return showTab("usage");
   }
   if (next.webSearchProvider === "searxng" && !/^https?:\/\//.test(next.searxngUrl)) {
-    s.error.textContent = "Indiquez l'URL de votre instance SearXNG (onglet Outils).";
+    s.error.textContent = "Indica la URL de tu instancia SearXNG (pestaña Herramientas).";
     s.error.hidden = false;
     return;
   }
@@ -686,8 +686,8 @@ $("#settings-form").addEventListener("submit", async (e) => {
     await api.saveSettings(next);
     if (next.encryptData !== state.settings.encryptData || next.encryptData) {
       const v = await api.vaultStatus().catch(() => null);
-      if (v?.error && next.encryptData) toast(`Chiffrement inactif : ${v.error}`, true);
-      else if (next.encryptData !== state.settings.encryptData) toast(next.encryptData ? "Données chiffrées" : "Chiffrement désactivé : données déchiffrées");
+      if (v?.error && next.encryptData) toast(`Cifrado inactivo: ${v.error}`, true);
+      else if (next.encryptData !== state.settings.encryptData) toast(next.encryptData ? "Datos cifrados" : "Cifrado desactivado: datos descifrados");
     }
     const platformChanged = ["shell", "baseUrl", "webSearchProvider"].some((k) => next[k as keyof Settings] !== state.settings[k as keyof Settings]);
     const prev = state.settings;

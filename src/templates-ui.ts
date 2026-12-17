@@ -15,7 +15,7 @@ function close() {
 
 function render() {
   el.slashMenu.innerHTML =
-    `<div class="group">Modèles de messages</div>` +
+    `<div class="group">Plantillas de mensajes</div>` +
     matches
       .map(
         (t, i) => `<button type="button" class="ws-menu-item${i === active ? " current" : ""}" data-i="${i}">

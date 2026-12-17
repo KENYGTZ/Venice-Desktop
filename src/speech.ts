@@ -1,7 +1,7 @@
 // Lecture à voix haute des réponses (synthèse vocale de Venice), par morceaux de phrases.
 import { api } from "./api";
 
-/** Limite de l'API (4096 caractères), avec une marge. */
+/** Límite de l'API (4096 caractères), avec une marge. */
 const MAX_CHUNK = 3500;
 
 /** Texte lisible : sans blocs de code, balises Markdown ni URL. */
@@ -85,7 +85,7 @@ export async function speak(id: string, markdown: string) {
       await new Promise<void>((resolve, reject) => {
         me.audio!.onended = () => resolve();
         me.audio!.onpause = () => resolve();
-        me.audio!.onerror = () => reject(new Error("lecture audio impossible"));
+        me.audio!.onerror = () => reject(new Error("no se pudo reproducir el audio"));
         me.audio!.play().catch(reject);
       });
       URL.revokeObjectURL(url);
