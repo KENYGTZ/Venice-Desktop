@@ -383,10 +383,14 @@ public static class Win {
   [StructLayout(LayoutKind.Sequential)] public struct KEYBDINPUT { public ushort wVk; public ushort wScan; public uint dwFlags; public uint time; public IntPtr dwExtraInfo; }
   [StructLayout(LayoutKind.Explicit)] public struct InputUnion { [FieldOffset(0)] public MOUSEINPUT mi; [FieldOffset(0)] public KEYBDINPUT ki; }
   [StructLayout(LayoutKind.Sequential)] public struct INPUT { public uint type; public InputUnion u; }
+  [DllImport("user32.dll")] public static extern IntPtr GetThreadDpiAwarenessContext();
+  [DllImport("user32.dll")] public static extern int GetAwarenessFromDpiAwarenessContext(IntPtr ctx);
   public static void Dpi() { try { SetProcessDpiAwarenessContext((IntPtr)(-4)); } catch {} }
-  public static double Scale() { POINT p; p.x=0; p.y=0; IntPtr m=MonitorFromPoint(p,1); uint dx,dy; if(GetDpiForMonitor(m,0,out dx,out dy)==0){return dx/96.0;} return 1.0; }
+  // 0 = unaware, 1 = system-aware, 2 = per-monitor. Solo desde 2 las coordenadas son fisicas.
+  public static int Awareness() { try { return GetAwarenessFromDpiAwarenessContext(GetThreadDpiAwarenessContext()); } catch { return 0; } }
+  public static double ScaleAt(int x,int y){ int vx=GetSystemMetrics(76),vy=GetSystemMetrics(77); POINT p; p.x=x+vx; p.y=y+vy; IntPtr m=MonitorFromPoint(p,2); uint dx,dy; if(GetDpiForMonitor(m,0,out dx,out dy)==0){return dx/96.0;} return 1.0; }
   static int Sz() { return Marshal.SizeOf(typeof(INPUT)); }
-  static INPUT MouseAbs(int x,int y,uint flags){ int vcx=GetSystemMetrics(78),vcy=GetSystemMetrics(79); INPUT i=new INPUT(); i.type=0; i.u.mi.dx=(int)(((long)x)*65535/((vcx>1)?(vcx-1):1)); i.u.mi.dy=(int)(((long)y)*65535/((vcy>1)?(vcy-1):1)); i.u.mi.dwFlags=flags; return i; }
+  static INPUT MouseAbs(int x,int y,uint flags){ double s=1.0; if(Awareness()<2){ s=ScaleAt(x,y); } int vcx=(int)Math.Round(GetSystemMetrics(78)*s),vcy=(int)Math.Round(GetSystemMetrics(79)*s); int px=(int)Math.Round(x*s),py=(int)Math.Round(y*s); INPUT i=new INPUT(); i.type=0; i.u.mi.dx=(int)(((long)px)*65535/((vcx>1)?(vcx-1):1)); i.u.mi.dy=(int)(((long)py)*65535/((vcy>1)?(vcy-1):1)); i.u.mi.dwFlags=flags; return i; }
   public static void Move(int x,int y){ INPUT[] a=new INPUT[]{ MouseAbs(x,y,0x0001|0x8000|0x4000) }; SendInput(1,a,Sz()); }
   public static void Click(int x,int y,uint down,uint up){ INPUT[] a=new INPUT[]{ MouseAbs(x,y,0x0001|0x8000|0x4000), MouseAbs(x,y,down|0x8000|0x4000), MouseAbs(x,y,up|0x8000|0x4000) }; SendInput(3,a,Sz()); }
   public static void TypeText(string s){ List<INPUT> l=new List<INPUT>(); foreach(char c in s){ INPUT d=new INPUT(); d.type=1; d.u.ki.wScan=(ushort)c; d.u.ki.dwFlags=0x0004; INPUT up=new INPUT(); up.type=1; up.u.ki.wScan=(ushort)c; up.u.ki.dwFlags=0x0004|0x0002; l.Add(d); l.Add(up); } if(l.Count>0){ SendInput((uint)l.Count, l.ToArray(), Sz()); } }
@@ -421,8 +425,7 @@ switch ($Op) {
     $bmp.Save($ms,[System.Drawing.Imaging.ImageFormat]::Png)
     $g.Dispose(); $bmp.Dispose()
     $b64=[Convert]::ToBase64String($ms.ToArray())
-    $scale=[Win]::Scale()
-    $o=[ordered]@{ b64=$b64; width=$b.Width; height=$b.Height; scale=$scale }
+    $o=[ordered]@{ b64=$b64; width=$b.Width; height=$b.Height; scale=[Win]::ScaleAt(0,0); awareness=[Win]::Awareness() }
     ConvertTo-Json -Compress -InputObject $o
   }
   'cursor' { [Win]::Pos() }
@@ -451,6 +454,7 @@ struct Capture {
     width: i32,
     height: i32,
     scale: f64,
+    awareness: i32,
 }
 
 /// Captura toda la pantalla en PNG base64 + ancho/alto en píxeles físicos y factor DPI,
@@ -473,6 +477,7 @@ fn capture_screen() -> CmdResult<Capture> {
         width: v.get("width").and_then(|x| x.as_i64()).unwrap_or(0) as i32,
         height: v.get("height").and_then(|x| x.as_i64()).unwrap_or(0) as i32,
         scale: v.get("scale").and_then(|x| x.as_f64()).unwrap_or(1.0),
+        awareness: v.get("awareness").and_then(|x| x.as_i64()).unwrap_or(0) as i32,
     })
 }
 
