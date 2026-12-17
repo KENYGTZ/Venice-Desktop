@@ -955,3 +955,64 @@ table.usage th { color: var(--muted); font-weight: 500; }
 .an-day { flex: 1; height: 100%; display: flex; align-items: flex-end; }
 .an-day > span { display: block; width: 100%; background: var(--accent); border-radius: 2px 2px 0 0; }
 .an-day:hover > span { background: var(--accent-hover); }
+
+/* ================================================================ Apariencia / personalización
+   Fondo personalizado, luces RGB y color de acento. Todo vive en el renderer
+   (localStorage + IndexedDB), gestionado por src/appearance.ts. */
+:root { --bg-opacity: 1; --bg-blur: 0px; --surface-alpha: 66; }
+
+/* Capa de fondo detrás de toda la interfaz. La base opaca evita que se vea el escritorio. */
+#app-bg { position: fixed; inset: 0; z-index: 0; background: var(--bg); overflow: hidden; }
+#app-bg-media {
+  position: absolute; inset: 0; opacity: var(--bg-opacity, 1);
+  background-size: cover; background-position: center; transition: opacity .3s ease;
+}
+#app-bg-media > video, #app-bg-media > img {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+}
+#app { position: relative; z-index: 1; }
+
+/* Con fondo activo, las superficies grandes se vuelven translúcidas (efecto cristal). */
+html.has-bg body { background: transparent; }
+html.has-bg #sidebar,
+html.has-bg #venice-zone,
+html.has-bg #venice-banner {
+  background: color-mix(in srgb, var(--bg-side) calc(var(--surface-alpha, 82) * 1%), transparent);
+  backdrop-filter: blur(var(--bg-blur, 0px)); -webkit-backdrop-filter: blur(var(--bg-blur, 0px));
+}
+html.has-bg #main {
+  background: color-mix(in srgb, var(--bg) calc(var(--surface-alpha, 82) * 1%), transparent);
+  backdrop-filter: blur(var(--bg-blur, 0px)); -webkit-backdrop-filter: blur(var(--bg-blur, 0px));
+}
+
+/* Gradientes animados incluidos (sin derechos de autor, hechos con CSS). */
+@keyframes ap-grad { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+.ap-grad { background-size: 400% 400%; animation: ap-grad var(--grad-speed, 16s) ease infinite; }
+.ap-aurora { background-image: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab); }
+.ap-sunset { background-image: linear-gradient(-45deg, #ff9a9e, #fad0c4, #fbc2eb, #a18cd1); }
+.ap-ocean  { background-image: linear-gradient(-45deg, #2193b0, #6dd5ed, #1a2980, #26d0ce); }
+.ap-forest { background-image: linear-gradient(-45deg, #134e5e, #71b280, #0f2027, #2c5364); }
+.ap-neon   { background-image: linear-gradient(-45deg, #8e2de2, #4a00e0, #ff0080, #ff8c00); }
+.ap-mono   { background-image: linear-gradient(-45deg, #232526, #414345, #000000, #434343); }
+
+/* Galería de fondos (miniaturas). */
+.bg-gallery { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.bg-swatch {
+  width: 66px; height: 42px; border-radius: 8px; border: 2px solid var(--border);
+  cursor: pointer; overflow: hidden; background-size: cover; background-position: center; position: relative;
+}
+.bg-swatch.sel { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+
+/* Luces RGB: marco con brillo animado alrededor de la ventana. */
+#rgb-frame { position: fixed; inset: 0; pointer-events: none; z-index: 9998; border-radius: 12px; display: none;
+  box-shadow: inset 0 0 0 var(--rgb-w, 2px) var(--rgb-color, #2bb5bf), inset 0 0 var(--rgb-glow, 26px) var(--rgb-color, #2bb5bf); }
+html.rgb-on #rgb-frame { display: block; }
+html.rgb-rainbow #rgb-frame { animation: rgb-hue var(--rgb-speed, 6s) linear infinite; }
+@keyframes rgb-hue { to { filter: hue-rotate(360deg); } }
+html.rgb-breathe #rgb-frame { animation: rgb-breathe var(--rgb-speed, 6s) ease-in-out infinite; }
+@keyframes rgb-breathe { 0%, 100% { opacity: .4; } 50% { opacity: 1; } }
+
+/* Controles de color en ajustes. */
+.accent-row { display: flex; align-items: center; gap: 8px; }
+input[type=color] { width: 44px; height: 30px; padding: 0; border: 1px solid var(--border); border-radius: 8px; background: none; cursor: pointer; }
+.ap-sub { margin-top: 8px; }

@@ -17,10 +17,10 @@ function dayBucket(ts: number): string {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
   const diff = (today.getTime() - new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()) / 86400000;
-  if (diff <= 0) return "Aujourd'hui";
-  if (diff === 1) return "Hier";
-  if (diff < 7) return "7 derniers jours";
-  if (diff < 30) return "30 derniers jours";
+  if (diff <= 0) return "Hoy";
+  if (diff === 1) return "Ayer";
+  if (diff < 7) return "Últimos 7 días";
+  if (diff < 30) return "Últimos 30 días";
   return d.toLocaleDateString("es-ES", { month: "long", year: "numeric" });
 }
 

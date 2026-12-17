@@ -8,6 +8,8 @@
     <script type="module" src="/src/main.ts"></script>
   </head>
   <body>
+    <div id="app-bg"><div id="app-bg-media"></div></div>
+    <div id="rgb-frame"></div>
     <div id="app">
       <div id="venice-zone" hidden><div id="venice-banner" hidden>Modo web: el chat va por la ventana de Venice</div></div>
       <div id="venice-divider" title="Redimensionar la vista de Venice" hidden></div>
@@ -251,7 +253,7 @@
           </fieldset>
 
           <fieldset>
-            <legend>Interfaz</legend>
+            <legend>Apariencia</legend>
             <div class="grid2">
               <label>Tema
                 <select id="s-theme">
@@ -260,6 +262,58 @@
                   <option value="dark">Oscuro</option>
                 </select>
               </label>
+              <label>Color de acento
+                <span class="accent-row">
+                  <input type="color" id="s-accent" value="#2bb5bf" />
+                  <button type="button" id="s-accent-reset" class="btn-ghost sm">Por defecto</button>
+                </span>
+              </label>
+            </div>
+
+            <label class="check ap-sub"><input type="checkbox" id="s-rgb-on" /> Luces RGB (brillo animado en el borde de la ventana)</label>
+            <div class="grid2" id="s-rgb-opts" hidden>
+              <label>Efecto
+                <select id="s-rgb-mode">
+                  <option value="rainbow">Arcoíris animado</option>
+                  <option value="solid">Color fijo</option>
+                  <option value="breathe">Respiración</option>
+                </select>
+              </label>
+              <label>Color (fijo / respiración)
+                <input type="color" id="s-rgb-color" value="#2bb5bf" />
+              </label>
+              <label>Velocidad <input type="range" id="s-rgb-speed" min="1" max="10" value="5" /></label>
+              <label>Intensidad del brillo <input type="range" id="s-rgb-glow" min="0" max="60" value="26" /></label>
+            </div>
+
+            <label class="ap-sub">Fondo
+              <select id="s-bg-type">
+                <option value="none">Ninguno (color del tema)</option>
+                <option value="color">Color liso</option>
+                <option value="gradient">Gradiente animado</option>
+                <option value="image">Imagen</option>
+                <option value="video">Vídeo / GIF animado</option>
+              </select>
+            </label>
+            <div id="s-bg-color-row" hidden><input type="color" id="s-bg-color" value="#1c1b19" /></div>
+            <div id="s-bg-gallery" class="bg-gallery" hidden></div>
+            <div id="s-bg-file-row" hidden>
+              <div class="row">
+                <input id="s-bg-url" type="url" placeholder="Pega una URL (https://…) o sube un archivo" spellcheck="false" />
+                <button type="button" id="s-bg-upload" class="btn-ghost sm">Subir archivo…</button>
+              </div>
+              <p class="muted small" id="s-bg-file-name"></p>
+            </div>
+            <div class="grid2 ap-sub" id="s-bg-tune" hidden>
+              <label>Visibilidad del fondo <input type="range" id="s-bg-opacity" min="10" max="100" value="100" /></label>
+              <label>Difuminar la interfaz <input type="range" id="s-bg-blur" min="0" max="16" value="0" /></label>
+            </div>
+            <p class="muted small ap-sub">Los fondos que subas se guardan solo en este dispositivo (no se envían a ningún sitio).</p>
+          </fieldset>
+
+          <fieldset>
+            <legend>Interfaz</legend>
+            <div class="grid2">
               <label class="check"><input id="s-enter" type="checkbox" /> Enter para enviar (Mayús+Enter = salto de línea)</label>
               <label>Atajo global (ventana + nueva conversación)
                 <input id="s-shortcut" spellcheck="false" placeholder="CommandOrControl+Shift+Space" />
