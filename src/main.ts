@@ -12,6 +12,7 @@ import { $, el, errMsg, opts, state } from "./state";
 import { applyTheme, loadModels, toast } from "./ui";
 import { initAppearance } from "./appearance";
 import { initCloseGuard } from "./close-guard";
+import { initScreenShare } from "./screen-share";
 import { newChat, onProjectChange, refreshConvs, setMode } from "./sidebar";
 import { openRemoteWorkspace, renderChrome, toggleWsMenu } from "./chrome";
 import { renderUsage, stop } from "./run";
@@ -95,6 +96,7 @@ async function init() {
   applyTheme(state.settings.theme);
   initAppearance();
   initCloseGuard();
+  initScreenShare();
   state.platform = await api.platform().catch(() => state.platform);
   state.workspaces = await api.listWorkspaces().catch(() => []);
   await loadHosts();

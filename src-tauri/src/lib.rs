@@ -359,6 +359,25 @@ fn data_dir(app: AppHandle) -> CmdResult<String> {
     storage::data_dir(&app).map(|p| p.display().to_string())
 }
 
+/// Captura toda la pantalla (Windows, vía PowerShell + System.Drawing) y la devuelve en
+/// PNG base64, lista para adjuntarla al chat de Venice. No guarda ningún archivo en disco.
+#[tauri::command]
+fn capture_screen() -> CmdResult<String> {
+    const PS: &str = "Add-Type -AssemblyName System.Windows.Forms,System.Drawing; $b=[System.Windows.Forms.SystemInformation]::VirtualScreen; $bmp=New-Object System.Drawing.Bitmap($b.Width,$b.Height); $g=[System.Drawing.Graphics]::FromImage($bmp); $g.CopyFromScreen($b.X,$b.Y,0,0,$bmp.Size); $ms=New-Object System.IO.MemoryStream; $bmp.Save($ms,[System.Drawing.Imaging.ImageFormat]::Png); $g.Dispose(); $bmp.Dispose(); [Convert]::ToBase64String($ms.ToArray())";
+    let out = std::process::Command::new("powershell")
+        .args(["-NoProfile", "-NonInteractive", "-Command", PS])
+        .output()
+        .map_err(|e| format!("No pude lanzar PowerShell para capturar: {e}"))?;
+    if !out.status.success() {
+        return Err(format!("La captura de pantalla falló: {}", String::from_utf8_lossy(&out.stderr)));
+    }
+    let b64 = String::from_utf8_lossy(&out.stdout).trim().to_string();
+    if b64.is_empty() {
+        return Err("La captura de pantalla salió vacía.".into());
+    }
+    Ok(b64)
+}
+
 #[tauri::command]
 async fn chat_stream(
     app: AppHandle,
@@ -1216,6 +1235,7 @@ pub fn run() {
             search_conversations,
             export_conversation,
             data_dir,
+            capture_screen,
             chat_stream,
             export_backup,
             import_backup,

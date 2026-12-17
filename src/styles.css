@@ -1016,3 +1016,7 @@ html.rgb-breathe #rgb-frame { animation: rgb-breathe var(--rgb-speed, 6s) ease-i
 .accent-row { display: flex; align-items: center; gap: 8px; }
 input[type=color] { width: 44px; height: 30px; padding: 0; border: 1px solid var(--border); border-radius: 8px; background: none; cursor: pointer; }
 .ap-sub { margin-top: 8px; }
+
+/* Botón «enseñar pantalla a Venice»: solo en modo web (adjunta la captura a su chat). */
+#app:not(.web-mode) #screen-btn { display: none !important; }
+#screen-btn.capturing { opacity: 0.5; pointer-events: none; }

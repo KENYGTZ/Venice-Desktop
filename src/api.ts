@@ -522,6 +522,8 @@ export const api = {
   deleteConversation: (id: string) => invoke<void>("delete_conversation", { id }),
   exportConversation: (id: string) => invoke<boolean>("export_conversation", { id }),
   dataDir: () => invoke<string>("data_dir"),
+  /** Captura toda la pantalla y la devuelve en PNG base64 (para enseñársela a Venice). */
+  captureScreen: () => invoke<string>("capture_screen"),
   /** Sauvegarde chiffrée de toutes les données ; null si annulé. */
   exportBackup: (passphrase: string) => invoke<number | null>("export_backup", { passphrase }),
   importBackup: (passphrase: string, withSettings: boolean) => invoke<ImportReport | null>("import_backup", { passphrase, withSettings }),
