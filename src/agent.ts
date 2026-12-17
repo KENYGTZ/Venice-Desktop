@@ -1,6 +1,7 @@
 // Logique « agent » indépendante du DOM : invites système, conversion vers l'API,
 // politique d'approbation et rendu des cartes d'outils.
 import type { ApiMessage, Conversation, InstructionFile, PermissionMode, Project, Risk, Settings, ToolCallRec } from "./api";
+import { isWebMode } from "./app-mode";
 import { escapeHtml } from "./markdown";
 
 const today = () =>
@@ -291,25 +292,29 @@ export function toolCardHtml(tc: ToolCallRec, risk: Risk | undefined): string {
       risk === "mcp"
         ? `<button class="btn-ghost sm" data-approve="always">Toujours autoriser cet outil</button>`
         : risk === "write" && !tc.outside
-          ? `<button class="btn-ghost sm" data-approve="always">Accepter toutes les modifications</button>`
+          ? `<button class="btn-ghost sm" data-approve="always">${isWebMode() ? "Aceptar todos los cambios" : "Accepter toutes les modifications"}</button>`
           : risk === "read" && !tc.outside
             ? `<button class="btn-ghost sm" data-approve="always">Permitir lecturas en esta conversación</button>`
             : "";
+    // Modo web: textos en español.
+    const es = isWebMode();
     const question = tc.outside
-      ? `${risk === "write" ? "Modifier" : "Lire"} <strong>hors du projet</strong> : ${code(tc.outside, 200)} ?`
-      : risk === "exec" ? "Exécuter cette commande ?" : risk === "write" ? "Appliquer cette modification ?" : risk === "read" ? "¿Dejar que Venice lea esto? (se le envía el contenido)" : "Autoriser cet appel ?";
+      ? es
+        ? `¿${risk === "write" ? "Modificar" : "Leer"} <strong>fuera de tu carpeta personal</strong>: ${code(tc.outside, 200)}?`
+        : `${risk === "write" ? "Modifier" : "Lire"} <strong>hors du projet</strong> : ${code(tc.outside, 200)} ?`
+      : risk === "exec" ? (es ? "¿Ejecutar este comando?" : "Exécuter cette commande ?") : risk === "write" ? (es ? "¿Aplicar este cambio?" : "Appliquer cette modification ?") : risk === "read" ? "¿Dejar que Venice lea esto? (se le envía el contenido)" : "Autoriser cet appel ?";
     approval = `<div class="tool-approve${tc.outside ? " outside" : ""}">
       <span>${question}</span>
       <span class="row">
-        <button class="btn-ghost sm danger" data-approve="deny">Refuser</button>
+        <button class="btn-ghost sm danger" data-approve="deny">${es ? "Rechazar" : "Refuser"}</button>
         ${always}
-        <button class="btn-primary sm" data-approve="allow">Autoriser</button>
+        <button class="btn-primary sm" data-approve="allow">${es ? "Permitir" : "Autoriser"}</button>
       </span>
     </div>`;
   }
   const spinner = tc.status === "running" ? '<span class="spinner"></span>' : "";
   return `<div class="tool ${tc.status}" data-tc="${escapeHtml(tc.id)}">
-    <div class="tool-head">${icon}<span class="tool-title">${html}</span>${tc.outside ? '<span class="badge-outside" title="Fichier en dehors du dossier de projet (accès système)">hors projet</span>' : ""}${spinner}<span class="tool-status">${STATUS_LABEL[tc.status]}</span></div>
+    <div class="tool-head">${icon}<span class="tool-title">${html}</span>${tc.outside ? `<span class="badge-outside" title="${isWebMode() ? "Fuera de tu carpeta personal (acceso a todo el PC)" : "Fichier en dehors du dossier de projet (accès système)"}">${isWebMode() ? "fuera de tu carpeta" : "hors projet"}</span>` : ""}${spinner}<span class="tool-status">${STATUS_LABEL[tc.status]}</span></div>
     ${diff}${details}${approval}
   </div>`;
 }

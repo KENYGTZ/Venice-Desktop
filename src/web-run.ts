@@ -60,8 +60,20 @@ async function homeHint(ws: string): Promise<string> {
   return `\n\nThe project root is the user's personal (home) folder, not a code project. Use paths relative to it. ${dirs.join(" · ")}. When the user says "escritorio", "documentos" or "descargas", use those folders.`;
 }
 
+/** Acceso a todo el PC (Windows): rutas absolutas en cualquier disco, con aprobación fuera de la carpeta. */
+const FULL_PC_HINT = `
+
+FULL PC ACCESS IS ON. The user wants you to be able to open and change anything on this Windows PC, not only the personal folder:
+- list_files, read_file, search_files, write_file and edit_file accept ABSOLUTE Windows paths on any drive (e.g. "C:\\Program Files", "D:\\Juegos\\config.ini"). Relative paths stay relative to the personal folder.
+- To find something whose location you do not know, use run_command with PowerShell, for example: Get-ChildItem -Path C:\\ -Recurse -Filter "*godot*" -ErrorAction SilentlyContinue | Select-Object -First 20 FullName. To list drives: Get-PSDrive -PSProvider FileSystem.
+- run_command can also open programs or files (Start-Process "ruta"), change settings and run any command; it starts in the personal folder.
+- The user approves every change outside the personal folder in the app. Never say you cannot access the PC: use the tools.
+- Files under C:\\Windows or C:\\Program Files may need administrator rights; if access is denied, tell the user.`;
+
 /** En modo web toda conversación es un agente: sin carpeta elegida, la personal. */
 export async function ensureAgent(conv: Conversation) {
+  // Acceso a todo el PC salvo que el usuario lo haya quitado en esta conversación.
+  conv.systemAccess ??= true;
   if (conv.workspace) return;
   conv.kind = "code";
   conv.workspace = await homeFolder();
@@ -89,6 +101,7 @@ export async function sendWeb() {
       messages: [],
       ...(o.workspace ? { workspace: o.workspace } : {}),
       permissionMode: o.permissionMode,
+      systemAccess: o.systemAccess,
       ...(o.projectId ? { projectId: o.projectId } : {}),
     };
   }
@@ -189,8 +202,10 @@ export async function runWebTurn(prompt: string): Promise<Message | null> {
       for (const t of tools) known.add(t.name);
       // Primera tarea de este hilo de Venice con esta carpeta (hilo nuevo, o una conversación
       // que antes era solo chat): primero las instrucciones del agente, luego la tarea.
-      if (conv.webAgentFor !== conv.workspace) {
-        const system = sysPrompt(conv).replace("(French by default)", "(Spanish by default)") + (await homeHint(conv.workspace!));
+      // La clave incluye el acceso a todo el PC: si cambia, Venice recibe de nuevo las instrucciones.
+      const agentKey = conv.workspace + (conv.systemAccess ? "|pc" : "");
+      if (conv.webAgentFor !== agentKey) {
+        const system = sysPrompt(conv).replace("(French by default)", "(Spanish by default)") + (await homeHint(conv.workspace!)) + (conv.systemAccess ? FULL_PC_HINT : "");
         prompt = agentPreamble(system, tools) + importedContext(conv) + prompt;
         primed = true;
       }
@@ -209,7 +224,7 @@ export async function runWebTurn(prompt: string): Promise<Message | null> {
       if (known.size) activity("Venice está respondiendo…", step, runStart);
       try {
         await exchange(conv, msg, prompt);
-        if (primed) conv.webAgentFor = conv.workspace;
+        if (primed) conv.webAgentFor = conv.workspace + (conv.systemAccess ? "|pc" : "");
       } catch (e) {
         msg.error = errMsg(e);
         toast(errMsg(e), true);

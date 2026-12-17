@@ -80,7 +80,11 @@ export function renderChrome() {
   const configured = state.mcp.filter((s) => s.state !== "disabled").length;
   el.mcpToggle.hidden = configured === 0;
   el.mcpToggle.classList.toggle("on", o.mcp);
-  el.sysToggle.hidden = o.kind !== "code";
+  el.sysToggle.hidden = o.kind !== "code" && !isWebMode();
+  el.sysToggle.querySelector("span")!.textContent = isWebMode() ? "Todo el PC" : "Système";
+  el.sysToggle.title = isWebMode()
+    ? "Acceso a todo el PC: Venice puede leer y modificar cualquier carpeta y disco (C:\\, D:\\…), no solo tu carpeta personal. Cada cambio fuera de tu carpeta personal te pide aprobación."
+    : "Accès système : autoriser l'agent à lire et modifier des fichiers en dehors du dossier de projet (ex. /etc). Chaque modification hors projet demande votre approbation.";
   el.sysToggle.classList.toggle("on", o.systemAccess);
   el.mcpToggle.querySelector("span")!.textContent = `MCP ${mcpToolCount()}`;
   el.mcpToggle.title = state.mcp.map((s) => `${s.name} : ${s.state === "ready" ? `${s.tools.length} outils` : s.state}`).join("\n");
@@ -267,7 +271,8 @@ el.mcpToggle.addEventListener("click", () => setOpt("mcp", !opts().mcp));
 el.sysToggle.addEventListener("click", () => {
   const on = !opts().systemAccess;
   setOpt("systemAccess", on);
-  if (on) toast("Accès système activé : l'agent peut lire et modifier des fichiers hors du projet, avec votre approbation.");
+  if (isWebMode()) toast(on ? "Acceso a todo el PC activado: Venice puede leer y modificar cualquier carpeta, con tu aprobación fuera de tu carpeta personal." : "Acceso a todo el PC desactivado: Venice solo trabaja en la carpeta elegida.");
+  else if (on) toast("Accès système activé : l'agent peut lire et modifier des fichiers hors du projet, avec votre approbation.");
 });
 el.permSelect.addEventListener("change", () => setOpt("permissionMode", el.permSelect.value as PermissionMode));
 el.wsChip.addEventListener("click", () => {

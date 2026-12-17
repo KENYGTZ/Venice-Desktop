@@ -261,6 +261,8 @@ export function newChat() {
     promptId: state.settings.systemPrompts.some((p) => p.id === state.settings.defaultPrompt) ? state.settings.defaultPrompt : "",
     // Modo web: el agente trabaja en la carpeta personal; se empieza preguntando siempre.
     permissionMode: isWebMode() ? "ask" : (state.settings.defaultPermission ?? "auto"),
+    // Modo web: acceso a todo el PC por defecto (botón « Todo el PC »).
+    ...(isWebMode() ? { systemAccess: true } : {}),
     projectId: state.projectFilter || undefined,
   };
   state.selectedModel = defaultModelFor(state.mode);

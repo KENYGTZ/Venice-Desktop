@@ -13,5 +13,7 @@ export function applyAppMode() {
   el.app.classList.toggle("web-mode", web);
   el.app.classList.toggle("sidebar-hidden", web);
   setVeniceBanner(web);
+  // En modo web, acceso a todo el PC por defecto (el botón « Todo el PC » lo quita).
+  if (web) state.draft.systemAccess ??= true;
   if (web) void openVenice(isVeniceShown());
 }
