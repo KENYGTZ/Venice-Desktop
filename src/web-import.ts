@@ -15,8 +15,18 @@ import { escapeHtml } from "./markdown";
 import { veniceExportSnippet } from "./venice-export";
 import { copy } from "./ui";
 
-/** Más allá de esto se conserva el final de la conversación (lo más reciente). */
-export const MAX_IMPORT_CHARS = 60_000;
+/** Tope de caracteres que se envían a Venice por conversación. Por encima se conserva el
+ *  principio y el final (en un traspaso lo importante suele estar al principio). */
+export const MAX_IMPORT_CHARS = 120_000;
+
+/** Recorta dejando el principio y el final, con una marca de lo omitido en medio. */
+export function trimForVenice(text: string): string {
+  if (text.length <= MAX_IMPORT_CHARS) return text;
+  const head = Math.ceil(MAX_IMPORT_CHARS * 0.6);
+  const tail = MAX_IMPORT_CHARS - head;
+  const omit = text.length - head - tail;
+  return `${text.slice(0, head)}\n\n[… se omitieron ${omit.toLocaleString("es-ES")} caracteres del medio de la conversación …]\n\n${text.slice(-tail)}`;
+}
 
 const dlg = () => $<HTMLDialogElement>("#import-dialog");
 const titleIn = () => $<HTMLInputElement>("#import-title");
@@ -37,14 +47,14 @@ function render() {
   list.hidden = !fromFiles.length && !notes.length;
   list.innerHTML =
     fromFiles
-      .map((c) => `<li><span>${escapeHtml(c.title)}</span><small>${fmt(c.text.length)} car.${c.text.length > MAX_IMPORT_CHARS ? " · se usará el final" : ""} · ${escapeHtml(c.source)}</small></li>`)
+      .map((c) => `<li><span>${escapeHtml(c.title)}</span><small>${fmt(c.text.length)} car.${c.text.length > MAX_IMPORT_CHARS ? " · se usará el principio y el final" : ""} · ${escapeHtml(c.source)}</small></li>`)
       .join("") + notes.map((n) => `<li class="note">${escapeHtml(n)}</li>`).join("");
   const pasted = textIn().value.trim().length;
   const total = fromFiles.length + (pasted ? 1 : 0);
   count().textContent = reading
     ? "Leyendo archivos…"
     : total
-      ? `${total > 1 ? `${total} conversaciones listas` : "1 conversación lista"} para importar.${pasted > MAX_IMPORT_CHARS ? ` El texto pegado es muy largo: Venice recibirá solo los últimos ${fmt(MAX_IMPORT_CHARS)} caracteres.` : ""}`
+      ? `${total > 1 ? `${total} conversaciones listas` : "1 conversación lista"} para importar.${pasted > MAX_IMPORT_CHARS ? ` El texto pegado es muy largo: Venice recibirá el principio y el final (unos ${fmt(MAX_IMPORT_CHARS)} caracteres).` : ""}`
       : "";
 }
 
@@ -81,7 +91,7 @@ export function importedContext(conv: Conversation): string {
     .map((m) => m.content)
     .join("\n\n---\n\n");
   if (!text) return "";
-  const cut = text.length > MAX_IMPORT_CHARS ? `[… se omitió el principio de la conversación]\n${text.slice(-MAX_IMPORT_CHARS)}` : text;
+  const cut = trimForVenice(text);
   return `[Conversación anterior del usuario, importada como contexto. Úsala para saber de qué veníais hablando; no la repitas.]
 <<<
 ${cut}
