@@ -24,8 +24,17 @@ export const SEL = {
   /** Catálogo « Más modelos »: un drawer con un interruptor por modelo (aria-label = nombre). */
   catalogDialog: '[role="dialog"]',
   catalogSwitch: "input.chakra-switch__input",
+  /** Input de archivos del composer (imágenes, PDF, etc.). */
+  fileInput: '[data-testid="minds-chat-file-input"]',
 };
 type Sel = typeof SEL;
+
+/** Archivo para adjuntar en Venice: contenido en base64 (sin el prefijo data:). */
+export interface AttachFile {
+  name: string;
+  type: string;
+  b64: string;
+}
 
 export interface PageInfo {
   url: string;
@@ -90,6 +99,30 @@ function pageType(S: Sel, text: string): boolean {
   setter.call(ta, text);
   ta.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "insertText" }));
   return true;
+}
+
+/** Adjunta archivos al composer de Venice poniéndolos en su input de archivos (síncrono:
+ *  venice_eval no espera promesas, así que el base64 se decodifica con atob, sin fetch). */
+function pageAttachFiles(S: Sel, files: AttachFile[]): number {
+  const input = document.querySelector<HTMLInputElement>(S.fileInput);
+  if (!input) return -1;
+  const dt = new DataTransfer();
+  for (const f of files) {
+    const bin = atob(f.b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    dt.items.add(new File([bytes], f.name, { type: f.type }));
+  }
+  input.files = dt.files;
+  input.dispatchEvent(new Event("change", { bubbles: true }));
+  return dt.files.length;
+}
+
+/** Nº de vistas previas de adjuntos en el composer (para esperar a que la imagen esté lista). */
+function pageAttachCount(S: Sel): number {
+  const form = document.querySelector(S.composer)?.closest("form");
+  if (!form) return 0;
+  return form.querySelectorAll('img[src^="blob:"], img[src^="data:"]').length;
 }
 
 function pageClickSend(S: Sel): boolean {
@@ -381,8 +414,23 @@ export async function veniceEnableModel(name: string): Promise<void> {
   }
 }
 
+/** Adjunta imágenes (u otros archivos) al composer de Venice y espera a que aparezcan. */
+export async function veniceAttach(files: AttachFile[]): Promise<void> {
+  if (!files.length) return;
+  const before = await call<number>(pageAttachCount, SEL);
+  const n = await call<number>(pageAttachFiles, SEL, files);
+  if (n < 0) throw new Error("No encuentro dónde adjuntar la imagen en Venice.");
+  // La vista previa aparece cuando Venice ha cargado el archivo; se espera a que estén todas.
+  for (let i = 0; i < 40; i++) {
+    await sleep(250);
+    if ((await call<number>(pageAttachCount, SEL)) >= before + files.length) return;
+  }
+  throw new Error("Venice no ha mostrado la imagen adjunta.");
+}
+
 /** Escribe el texto en el chat de Venice, lo envía y espera a que Venice lo acepte. */
-export async function veniceSend(text: string, before: number): Promise<void> {
+export async function veniceSend(text: string, before: number, files: AttachFile[] = []): Promise<void> {
+  if (files.length) await veniceAttach(files);
   let clicked = false;
   // Si React aún no estaba listo, el texto se pierde y el botón no sale: se reescribe.
   for (let attempt = 0; attempt < 3 && !clicked; attempt++) {

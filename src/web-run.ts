@@ -11,7 +11,8 @@ import { renderSidebar } from "./sidebar";
 import { loadInstructions, updateComposerState } from "./chrome";
 import { renderConversation, rerenderMessage } from "./thread";
 import { renderActivity, runToolCalls, saveCurrent } from "./run";
-import { veniceInfo, veniceOpenThread, veniceRead, veniceSend, veniceStop } from "./venice-bridge";
+import { veniceInfo, veniceOpenThread, veniceRead, veniceSend, veniceStop, type AttachFile } from "./venice-bridge";
+import { renderAttachments } from "./attachments";
 import { showVenice } from "./venice-view";
 import { currentWebModel } from "./web-models";
 import { importedContext } from "./web-import";
@@ -86,13 +87,13 @@ export async function ensureAgent(conv: Conversation) {
 export async function sendWeb() {
   if (state.busy) return stopWeb();
   const text = el.input.value.trim();
-  if (!text) return;
+  if (!text && !state.pending.images.length) return;
   if (!state.current) {
     const o = opts();
     const now = Date.now();
     state.current = {
       id: uid(),
-      title: text.replace(/\s+/g, " ").slice(0, 60),
+      title: text.replace(/\s+/g, " ").slice(0, 60) || "Imagen",
       kind: "code",
       model: WEB_MODEL,
       createdAt: now,
@@ -111,7 +112,14 @@ export async function sendWeb() {
   } catch (e) {
     toast(`Sin carpeta personal: ${errMsg(e)}`, true);
   }
-  conv.messages.push({ id: uid(), role: "user", content: text, createdAt: Date.now() });
+  // Imágenes adjuntadas en la caja de la app: se mandan a Venice y se guardan en el mensaje.
+  const images = state.pending.images.slice();
+  const otros = state.pending.files.length;
+  state.pending.images = [];
+  state.pending.files = [];
+  renderAttachments();
+  if (otros) toast("Venice solo recibe imágenes aquí. Para otros archivos, pídele al agente que los lea de tu PC.");
+  conv.messages.push({ id: uid(), role: "user", content: text, createdAt: Date.now(), ...(images.length ? { images } : {}) });
   el.input.value = "";
   autoGrow(el.input);
   let prompt = text;
@@ -119,7 +127,7 @@ export async function sendWeb() {
     prompt = `${conv.pendingWebResults}\n\nMensaje del usuario:\n${text}`;
     delete conv.pendingWebResults;
   }
-  await runWebTurn(prompt);
+  await runWebTurn(prompt, images);
 }
 
 export async function stopWeb() {
@@ -131,11 +139,21 @@ export async function stopWeb() {
 }
 
 /** Un intercambio: envía `prompt` al hilo de Venice de la conversación y vuelca la respuesta en `msg`. */
-async function exchange(conv: WebConversation, msg: Message, prompt: string) {
+/** data:URL (p. ej. de los adjuntos de la app) → archivo para Venice. */
+function dataUrlToAttach(url: string, i: number): AttachFile | null {
+  const m = /^data:([^;]+);base64,(.*)$/s.exec(url);
+  if (!m) return null;
+  const type = m[1];
+  const ext = (type.split("/")[1] || "png").replace("+xml", "").replace("jpeg", "jpg").replace("svg", "svg");
+  return { name: `imagen-${i + 1}.${ext}`, type, b64: m[2] };
+}
+
+async function exchange(conv: WebConversation, msg: Message, prompt: string, images: string[] = []) {
   // Mismo hilo de Venice que la última vez; si la conversación es nueva, un chat nuevo.
   await veniceOpenThread(conv.veniceUrl ?? null);
   const before = (await veniceInfo()).count;
-  await veniceSend(prompt, before);
+  const files = images.map(dataUrlToAttach).filter((f): f is AttachFile => !!f);
+  await veniceSend(prompt, before, files);
   const end = Date.now() + MAX_WAIT_MS;
   let started = false;
   for (;;) {
@@ -178,7 +196,7 @@ function activity(phase: string, step: number, runStart: number) {
  * ejecuta los bloques ```tool de cada respuesta y devuelve los resultados hasta que Venice
  * contesta sin herramientas, el usuario rechaza una acción o pulsa parar.
  */
-export async function runWebTurn(prompt: string): Promise<Message | null> {
+export async function runWebTurn(prompt: string, images: string[] = []): Promise<Message | null> {
   const conv = state.current as WebConversation | null;
   if (!conv) return null;
   const runStart = Date.now();
@@ -223,7 +241,8 @@ export async function runWebTurn(prompt: string): Promise<Message | null> {
       renderConversation();
       if (known.size) activity("Venice está respondiendo…", step, runStart);
       try {
-        await exchange(conv, msg, prompt);
+        // Las imágenes del usuario van solo en el primer envío (su mensaje), no en los resultados.
+        await exchange(conv, msg, prompt, step === 1 ? images : []);
         if (primed) conv.webAgentFor = conv.workspace + (conv.systemAccess ? "|pc" : "");
       } catch (e) {
         msg.error = errMsg(e);
