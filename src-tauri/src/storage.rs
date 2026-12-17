@@ -436,14 +436,28 @@ fn rebuild_index(app: &AppHandle) -> R<Vec<ConversationSummary>> {
     Ok(out)
 }
 
+/// Nombre de fichiers de conversation sur le disque (hors index.json).
+fn conv_file_count(app: &AppHandle) -> usize {
+    let Ok(dir) = conv_dir(app) else { return 0 };
+    let Ok(rd) = fs::read_dir(&dir) else { return 0 };
+    rd.flatten()
+        .filter(|e| {
+            let p = e.path();
+            p.extension().and_then(|x| x.to_str()) == Some("json") && !p.ends_with("index.json")
+        })
+        .count()
+}
+
 fn read_index(app: &AppHandle) -> R<Vec<ConversationSummary>> {
     let path = index_path(app)?;
     match fs::read(&path) {
         // Index absent : reconstruction. Index chiffré illisible : erreur (jamais de réécriture).
         Err(_) => rebuild_index(app),
-        Ok(raw) => match serde_json::from_slice(&crate::vault::decode(raw)?) {
-            Ok(idx) => Ok(idx),
-            Err(_) => rebuild_index(app),
+        Ok(raw) => match serde_json::from_slice::<Vec<ConversationSummary>>(&crate::vault::decode(raw)?) {
+            // Index déchiffré mais désynchronisé (moins d'entrées que de fichiers, p. ex. une écriture
+            // d'index échouée a laissé des conversations hors liste) : on reconstruit depuis les fichiers.
+            Ok(idx) if idx.len() >= conv_file_count(app) => Ok(idx),
+            _ => rebuild_index(app),
         },
     }
 }
