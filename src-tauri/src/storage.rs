@@ -107,6 +107,8 @@ pub struct Settings {
     /// Version du format des réglages, pour les migrations (absent = 0).
     #[serde(default)]
     pub settings_version: u32,
+    /// Personnalisation visuelle, JSON géré par le renderer (accent, lumières RGB, fond).
+    pub appearance: String,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
@@ -205,6 +207,7 @@ impl Default for Settings {
             embedding_model: String::new(),
             global_shortcut: "CommandOrControl+Shift+Space".into(),
             settings_version: SETTINGS_VERSION,
+            appearance: String::new(),
         }
     }
 }

@@ -42,6 +42,8 @@ export interface Settings {
   autoCompactPercent: number;
   checkUpdates: boolean;
   skippedVersion: string;
+  /** Personalización visual (JSON gestionado por el renderer: acento, luces RGB, fondo). */
+  appearance: string;
   shell: "auto" | "bash" | "pwsh" | "powershell";
   /** Tarifs personnalisés, $ par million de tokens : préfixe de modèle → [entrée, sortie]. */
   prices: Record<string, [number, number]>;
