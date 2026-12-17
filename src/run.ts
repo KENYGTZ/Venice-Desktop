@@ -418,7 +418,7 @@ function waitApproval(tc: ToolCallRec): Promise<"allow" | "always" | "deny"> {
 }
 
 /** Exécute les appels d'outils d'un message. Renvoie "ok", "denied" ou "stopped". */
-async function runToolCalls(conv: Conversation, msg: Message): Promise<"ok" | "denied" | "stopped"> {
+export async function runToolCalls(conv: Conversation, msg: Message): Promise<"ok" | "denied" | "stopped"> {
   const ctx = toolCtx(conv);
   const calls = msg.toolCalls ?? [];
   for (let i = 0; i < calls.length; i++) {

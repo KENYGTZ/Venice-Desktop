@@ -19,8 +19,15 @@ import { isWebMode } from "./app-mode";
 export function renderWelcome() {
   // Modo web: sin pantalla de carpeta ni de clave; se escribe directamente a Venice.
   if (isWebMode()) {
+    const ws = state.mode === "code" ? state.draft.workspace : undefined;
+    const cur = ws ? workspaceLabel(ws) : null;
     el.messages.innerHTML = `<div class="welcome"><h2>Venice</h2>
       <p>Escribe abajo y elige el modelo: Venice responde aquí. El botón « Venice » de arriba enseña su página.</p>
+      <p class="muted small">${
+        cur
+          ? `Modo agente en <strong>${escapeHtml(cur.name)}</strong>: Venice puede leer archivos, editarlos y ejecutar comandos en esa carpeta. Te pedirá permiso según el menú de permisos.`
+          : "Para que trabaje en tu código, elige una carpeta con el botón de carpeta de la caja de texto (opcional)."
+      }</p>
       <p class="muted small">Sin clave de API ni consumo: usa tu sesión de venice.ai.</p>
     </div>`;
     return;

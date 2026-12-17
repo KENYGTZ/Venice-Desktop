@@ -1,22 +1,35 @@
 // Modo web: el mensaje se escribe en el chat de Venice (su web, con la sesión del usuario)
 // y la respuesta se lee de la página y se muestra en la conversación de la app.
+// Con una carpeta de trabajo, la conversación es un agente: Venice pide herramientas con
+// bloques ```tool (web-agent.ts), la app las ejecuta con aprobación y le devuelve el resultado.
 import type { Conversation, Message } from "./api";
-import { el, errMsg, opts, state, uid } from "./state";
+import { api } from "./api";
+import { el, errMsg, opts, state, sysPrompt, toolCtx, uid } from "./state";
 import { autoGrow, toast } from "./ui";
 import { renderSidebar } from "./sidebar";
-import { updateComposerState } from "./chrome";
+import { loadInstructions, updateComposerState } from "./chrome";
 import { renderConversation, rerenderMessage } from "./thread";
-import { saveCurrent } from "./run";
+import { renderActivity, runToolCalls, saveCurrent } from "./run";
 import { veniceInfo, veniceOpenThread, veniceRead, veniceSend, veniceStop } from "./venice-bridge";
 import { showVenice } from "./venice-view";
 import { currentWebModel } from "./web-models";
+import { agentPreamble, NATIVE_NUDGE, parseToolCalls, resultsMessage, triedNativeTools, type ToolDefLite } from "./web-agent";
 
 export const WEB_MODEL = "venice-web";
 const POLL_MS = 600;
 const MAX_WAIT_MS = 10 * 60_000;
+const MAX_STEPS = 40;
+/** Herramientas que el agente web puede usar (sin las que necesitan la API de Venice). */
+const WEB_AGENT_TOOLS = new Set(["list_files", "read_file", "search_files", "write_file", "edit_file", "run_command", "git_status", "git_diff", "git_log"]);
 
-type WebConversation = Conversation & { veniceUrl?: string };
+type WebConversation = Conversation & {
+  /** Hilo de Venice de esta conversación. */
+  veniceUrl?: string;
+  /** Resultados aún no enviados a Venice (el usuario rechazó una acción): van con su siguiente mensaje. */
+  pendingWebResults?: string;
+};
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const isAgent = (c: Conversation) => c.kind === "code" && !!c.workspace;
 
 /** Envío desde la caja de texto en modo web. */
 export async function sendWeb() {
@@ -35,67 +48,184 @@ export async function sendWeb() {
       updatedAt: now,
       systemPrompt: null,
       messages: [],
+      ...(o.kind === "code" && o.workspace ? { workspace: o.workspace, permissionMode: o.permissionMode, mcp: false, webSearch: false } : {}),
       ...(o.projectId ? { projectId: o.projectId } : {}),
     };
   }
-  state.current.messages.push({ id: uid(), role: "user", content: text, createdAt: Date.now() });
+  const conv = state.current as WebConversation;
+  conv.messages.push({ id: uid(), role: "user", content: text, createdAt: Date.now() });
   el.input.value = "";
   autoGrow(el.input);
-  await runWebTurn(text);
+  let prompt = text;
+  if (conv.pendingWebResults) {
+    prompt = `${conv.pendingWebResults}\n\nMensaje del usuario:\n${text}`;
+    delete conv.pendingWebResults;
+  }
+  await runWebTurn(prompt);
 }
 
 export async function stopWeb() {
   if (!state.busy) return;
   state.busy.stopped = true;
+  // Una aprobación pendiente cuenta como rechazo.
+  for (const resolve of state.approvals.values()) resolve("deny");
   await veniceStop().catch(() => {});
 }
 
-/** Envía `prompt` a Venice en el hilo de la conversación actual y vuelca la respuesta. */
+/** Un intercambio: envía `prompt` al hilo de Venice de la conversación y vuelca la respuesta en `msg`. */
+async function exchange(conv: WebConversation, msg: Message, prompt: string) {
+  // Mismo hilo de Venice que la última vez; si la conversación es nueva, un chat nuevo.
+  await veniceOpenThread(conv.veniceUrl ?? null);
+  const before = (await veniceInfo()).count;
+  await veniceSend(prompt, before);
+  const end = Date.now() + MAX_WAIT_MS;
+  let started = false;
+  for (;;) {
+    await sleep(POLL_MS);
+    const r = await veniceRead().catch(() => null);
+    if (r && r.count < before) throw new Error("La página de Venice ha cambiado mientras respondía.");
+    if (r && r.count > before) {
+      started = true;
+      if (r.text !== msg.content) {
+        msg.content = r.text;
+        rerenderMessage(msg);
+      }
+      if (r.done) break;
+    }
+    if (state.busy?.stopped) break;
+    if (Date.now() > end) throw new Error(started ? "Venice tarda demasiado: respuesta cortada." : "Venice no ha respondido.");
+  }
+  conv.veniceUrl = (await veniceInfo()).url;
+}
+
+async function agentTools(conv: Conversation): Promise<ToolDefLite[]> {
+  const defs = await api.toolDefinitions(toolCtx(conv));
+  const out: ToolDefLite[] = [];
+  for (const d of defs) {
+    const f = d.definition.function;
+    if (!WEB_AGENT_TOOLS.has(f.name)) continue;
+    state.risks.set(f.name, d.risk);
+    out.push({ name: f.name, description: f.description, parameters: f.parameters as ToolDefLite["parameters"] });
+  }
+  return out;
+}
+
+function activity(phase: string, step: number, runStart: number) {
+  state.activity = { phase, since: Date.now(), runStart, step, maxSteps: MAX_STEPS };
+  renderActivity();
+}
+
+/**
+ * Envía `prompt` a Venice y, si la conversación tiene carpeta, sigue el bucle del agente:
+ * ejecuta los bloques ```tool de cada respuesta y devuelve los resultados hasta que Venice
+ * contesta sin herramientas, el usuario rechaza una acción o pulsa parar.
+ */
 export async function runWebTurn(prompt: string): Promise<Message | null> {
   const conv = state.current as WebConversation | null;
   if (!conv) return null;
-  const msg: Message = { id: uid(), role: "assistant", content: "", model: currentWebModel() ?? WEB_MODEL, createdAt: Date.now() };
-  conv.messages.push(msg);
-  state.busy = { requestId: "", msgId: msg.id, stopped: false };
+  const runStart = Date.now();
+  state.busy = { requestId: "", msgId: "", stopped: false };
+  state.lastRun = null;
+  const timer = window.setInterval(renderActivity, 1000);
   updateComposerState();
   renderSidebar();
-  renderConversation();
-  await saveCurrent();
+  let last: Message | null = null;
+  let outcome: { kind: "done" | "stopped" | "denied" | "error" | "limit"; text: string } = { kind: "done", text: "" };
+  let steps = 0;
+  let nudged = false;
   try {
-    // Mismo hilo de Venice que la última vez; si la conversación es nueva, un chat nuevo.
-    await veniceOpenThread(conv.veniceUrl ?? null);
-    const before = (await veniceInfo()).count;
-    await veniceSend(prompt, before);
-    const end = Date.now() + MAX_WAIT_MS;
-    let started = false;
-    for (;;) {
-      await sleep(POLL_MS);
-      const r = await veniceRead().catch(() => null);
-      if (r && r.count < before) throw new Error("La página de Venice ha cambiado mientras respondía.");
-      if (r && r.count > before) {
-        started = true;
-        if (r.text !== msg.content) {
-          msg.content = r.text;
-          rerenderMessage(msg);
-        }
-        if (r.done) break;
+    let tools: ToolDefLite[] = [];
+    const known = new Set<string>();
+    if (isAgent(conv)) {
+      activity("Preparando las herramientas…", 1, runStart);
+      await loadInstructions(conv.workspace!);
+      tools = await agentTools(conv);
+      for (const t of tools) known.add(t.name);
+      // Hilo nuevo de Venice: primero las instrucciones del agente, luego la tarea.
+      if (!conv.veniceUrl) {
+        const system = sysPrompt(conv).replace("(French by default)", "(Spanish by default)");
+        prompt = agentPreamble(system, tools) + prompt;
       }
-      if (state.busy?.stopped) break;
-      if (Date.now() > end) throw new Error(started ? "Venice tarda demasiado: respuesta cortada." : "Venice no ha respondido.");
     }
-    conv.veniceUrl = (await veniceInfo()).url;
+    for (let step = 1; ; step++) {
+      if (step > MAX_STEPS) {
+        outcome = { kind: "limit", text: `Límite de ${MAX_STEPS} pasos: escribe « Continúa » para seguir.` };
+        break;
+      }
+      steps = step;
+      const msg: Message = { id: uid(), role: "assistant", content: "", model: currentWebModel() ?? WEB_MODEL, createdAt: Date.now() };
+      conv.messages.push(msg);
+      last = msg;
+      state.busy.msgId = msg.id;
+      renderConversation();
+      if (known.size) activity("Venice está respondiendo…", step, runStart);
+      try {
+        await exchange(conv, msg, prompt);
+      } catch (e) {
+        msg.error = errMsg(e);
+        toast(errMsg(e), true);
+        // Si la página de Venice no responde (sesión cerrada, aviso, captcha…), se enseña para verlo.
+        showVenice(true);
+        outcome = { kind: "error", text: `Error: ${msg.error}` };
+        break;
+      }
+      if (state.busy?.stopped) {
+        outcome = { kind: "stopped", text: "Parado." };
+        break;
+      }
+      if (!known.size) break;
+      const { calls, text } = parseToolCalls(msg.content, known);
+      if (!calls.length) {
+        // Venice intentó sus herramientas nativas: se le recuerda el formato (una vez por tarea).
+        if (!nudged && triedNativeTools(msg.content)) {
+          nudged = true;
+          prompt = NATIVE_NUDGE;
+          continue;
+        }
+        break;
+      }
+      msg.content = text;
+      msg.toolCalls = calls;
+      rerenderMessage(msg, true);
+      await saveCurrent();
+      activity("Ejecutando herramientas", step, runStart);
+      const res = await runToolCalls(conv, msg);
+      if (res === "stopped") {
+        outcome = { kind: "stopped", text: "Parado." };
+        break;
+      }
+      if (res === "denied") {
+        // Venice no sabe aún que se rechazó: se le dirá con el siguiente mensaje del usuario.
+        conv.pendingWebResults = resultsMessage(calls);
+        outcome = { kind: "denied", text: "En pausa: has rechazado una acción. Escribe cómo seguir." };
+        break;
+      }
+      prompt = resultsMessage(calls);
+    }
   } catch (e) {
-    msg.error = errMsg(e);
     toast(errMsg(e), true);
-    // Si la página de Venice no responde (sesión cerrada, aviso, captcha…), se enseña para verlo.
-    showVenice(true);
+    outcome = { kind: "error", text: `Error: ${errMsg(e)}` };
   } finally {
+    clearInterval(timer);
     state.busy = null;
+    state.activity = null;
+    for (const resolve of state.approvals.values()) resolve("deny");
+    state.approvals.clear();
+    if (isAgent(conv)) {
+      const secs = Math.round((Date.now() - runStart) / 1000);
+      state.lastRun = {
+        kind: outcome.kind,
+        text: outcome.kind === "done" ? `Listo en ${secs} s · ${steps} paso${steps > 1 ? "s" : ""}` : outcome.text,
+        canContinue: outcome.kind !== "done" && outcome.kind !== "denied",
+        convId: conv.id,
+      };
+    }
     conv.updatedAt = Date.now();
-    rerenderMessage(msg, true);
+    if (last) rerenderMessage(last, true);
+    renderActivity();
     updateComposerState();
     renderSidebar();
     await saveCurrent();
   }
-  return msg;
+  return last;
 }
