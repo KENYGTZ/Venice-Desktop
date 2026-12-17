@@ -22,8 +22,6 @@ export interface Settings {
   sendOnEnter: boolean;
   /** web : le chat passe par la vue web de Venice, sans clé ; api : client API et agent (clé requise). */
   appMode: "web" | "api";
-  /** Langue de l'interface : « es » (defaut) ou « fr ». */
-  lang: "es" | "fr";
   /** venice : recherche intégrée à l'API ; brave / google : outil web_search ; searxng : auto-hébergé. */
   webSearchProvider: "venice" | "brave" | "google" | "searxng";
   webSearchMode: "auto" | "on";

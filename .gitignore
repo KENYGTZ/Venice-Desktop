@@ -5,6 +5,3 @@ src-tauri/gen/
 *.log
 .DS_Store
 e2e/artifacts/
-dev.log
-dev.err
-captura.png
