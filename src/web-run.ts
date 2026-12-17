@@ -4,6 +4,7 @@
 // bloques ```tool (web-agent.ts), la app las ejecuta con aprobación y le devuelve el resultado.
 import type { Conversation, Message } from "./api";
 import { api } from "./api";
+import { desktopDir, documentDir, downloadDir } from "@tauri-apps/api/path";
 import { el, errMsg, opts, state, sysPrompt, toolCtx, uid } from "./state";
 import { autoGrow, toast } from "./ui";
 import { renderSidebar } from "./sidebar";
@@ -27,9 +28,46 @@ type WebConversation = Conversation & {
   veniceUrl?: string;
   /** Resultados aún no enviados a Venice (el usuario rechazó una acción): van con su siguiente mensaje. */
   pendingWebResults?: string;
+  /** Carpeta para la que Venice ya recibió las instrucciones del agente en este hilo. */
+  webAgentFor?: string;
 };
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const isAgent = (c: Conversation) => c.kind === "code" && !!c.workspace;
+
+let home: string | null = null;
+/** Carpeta personal del usuario (autorizada como carpeta de trabajo por defecto del modo web). */
+export async function homeFolder(): Promise<string> {
+  home ??= await api.homeWorkspace();
+  return home;
+}
+
+/** Con la carpeta personal como raíz: dónde están Escritorio, Documentos y Descargas. */
+async function homeHint(ws: string): Promise<string> {
+  if (ws !== (await homeFolder().catch(() => null))) return "";
+  const rel = (p: string) => {
+    const a = p.replace(/[\\/]+$/, "");
+    return a.toLowerCase().startsWith(ws.toLowerCase()) ? a.slice(ws.length).replace(/^[\\/]+/, "") || "." : a;
+  };
+  const dirs: string[] = [];
+  for (const [label, get] of [["Desktop", desktopDir], ["Documents", documentDir], ["Downloads", downloadDir]] as const) {
+    try {
+      dirs.push(`${label}: ${rel(await get())}`);
+    } catch {
+      // carpeta especial que no existe en este equipo
+    }
+  }
+  return `\n\nThe project root is the user's personal (home) folder, not a code project. Use paths relative to it. ${dirs.join(" · ")}. When the user says "escritorio", "documentos" or "descargas", use those folders.`;
+}
+
+/** En modo web toda conversación es un agente: sin carpeta elegida, la personal. */
+async function ensureAgent(conv: WebConversation) {
+  if (conv.workspace) return;
+  conv.kind = "code";
+  conv.workspace = await homeFolder();
+  conv.permissionMode ??= "ask";
+  conv.mcp = false;
+  conv.webSearch = false;
+}
 
 /** Envío desde la caja de texto en modo web. */
 export async function sendWeb() {
@@ -42,17 +80,23 @@ export async function sendWeb() {
     state.current = {
       id: uid(),
       title: text.replace(/\s+/g, " ").slice(0, 60),
-      kind: o.kind,
+      kind: "code",
       model: WEB_MODEL,
       createdAt: now,
       updatedAt: now,
       systemPrompt: null,
       messages: [],
-      ...(o.kind === "code" && o.workspace ? { workspace: o.workspace, permissionMode: o.permissionMode, mcp: false, webSearch: false } : {}),
+      ...(o.workspace ? { workspace: o.workspace } : {}),
+      permissionMode: o.permissionMode,
       ...(o.projectId ? { projectId: o.projectId } : {}),
     };
   }
   const conv = state.current as WebConversation;
+  try {
+    await ensureAgent(conv);
+  } catch (e) {
+    toast(`Sin carpeta personal: ${errMsg(e)}`, true);
+  }
   conv.messages.push({ id: uid(), role: "user", content: text, createdAt: Date.now() });
   el.input.value = "";
   autoGrow(el.input);
@@ -133,6 +177,7 @@ export async function runWebTurn(prompt: string): Promise<Message | null> {
   let outcome: { kind: "done" | "stopped" | "denied" | "error" | "limit"; text: string } = { kind: "done", text: "" };
   let steps = 0;
   let nudged = false;
+  let primed = false;
   try {
     let tools: ToolDefLite[] = [];
     const known = new Set<string>();
@@ -141,10 +186,12 @@ export async function runWebTurn(prompt: string): Promise<Message | null> {
       await loadInstructions(conv.workspace!);
       tools = await agentTools(conv);
       for (const t of tools) known.add(t.name);
-      // Hilo nuevo de Venice: primero las instrucciones del agente, luego la tarea.
-      if (!conv.veniceUrl) {
-        const system = sysPrompt(conv).replace("(French by default)", "(Spanish by default)");
+      // Primera tarea de este hilo de Venice con esta carpeta (hilo nuevo, o una conversación
+      // que antes era solo chat): primero las instrucciones del agente, luego la tarea.
+      if (conv.webAgentFor !== conv.workspace) {
+        const system = sysPrompt(conv).replace("(French by default)", "(Spanish by default)") + (await homeHint(conv.workspace!));
         prompt = agentPreamble(system, tools) + prompt;
+        primed = true;
       }
     }
     for (let step = 1; ; step++) {
@@ -161,6 +208,7 @@ export async function runWebTurn(prompt: string): Promise<Message | null> {
       if (known.size) activity("Venice está respondiendo…", step, runStart);
       try {
         await exchange(conv, msg, prompt);
+        if (primed) conv.webAgentFor = conv.workspace;
       } catch (e) {
         msg.error = errMsg(e);
         toast(errMsg(e), true);

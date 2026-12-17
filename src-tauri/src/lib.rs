@@ -482,6 +482,18 @@ fn forget_workspace(app: AppHandle, path: String) -> CmdResult<Vec<String>> {
     storage::remove_workspace(&app, &path)
 }
 
+/// Modo web: la carpeta personal del usuario como carpeta de trabajo por defecto. El usuario
+/// la eligió en los ajustes del agente web; se autoriza como si la hubiera abierto él.
+#[tauri::command]
+fn home_workspace(app: AppHandle) -> CmdResult<String> {
+    let home = app.path().home_dir().map_err(|e| e.to_string())?;
+    let path = workspace::simplify_path(&home.canonicalize().map_err(|e| e.to_string())?).display().to_string();
+    if !storage::load_workspaces(&app).contains(&workspace::normalize_workspace(&path)) {
+        storage::add_workspace(&app, &path)?;
+    }
+    Ok(path)
+}
+
 #[tauri::command]
 fn touch_workspace(app: AppHandle, path: String) -> CmdResult<()> {
     // Ne fait que remonter un dossier déjà autorisé en tête de liste.
@@ -1216,6 +1228,7 @@ pub fn run() {
             list_workspaces,
             forget_workspace,
             touch_workspace,
+            home_workspace,
             process_document,
             generate_image,
             save_image,

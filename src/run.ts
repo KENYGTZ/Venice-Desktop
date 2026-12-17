@@ -442,7 +442,11 @@ export async function runToolCalls(conv: Conversation, msg: Message): Promise<"o
     if (ctx.system && (risk === "read" || risk === "write")) {
       tc.outside = (await api.toolOutside(ctx, tc.name, tc.arguments).catch(() => null)) ?? undefined;
     }
-    if (needsApproval(risk, tc.name, conv.permissionMode ?? "ask", state.settings, !!tc.outside)) {
+    // Modo web: la carpeta por defecto es la personal del usuario, así que también se pregunta
+    // antes de leer (lo leído se envía a Venice), salvo en modo Autónomo o si ya lo permitió.
+    const mode = conv.permissionMode ?? "ask";
+    const askRead = isWebMode() && risk === "read" && mode !== "auto" && !conv.allowReads;
+    if (askRead || needsApproval(risk, tc.name, mode, state.settings, !!tc.outside)) {
       if (risk === "write") {
         try {
           tc.diff = (await api.previewTool(ctx, tc.name, tc.arguments)) ?? undefined;
@@ -473,6 +477,8 @@ export async function runToolCalls(conv: Conversation, msg: Message): Promise<"o
         } else if (risk === "write" && !tc.outside) {
           conv.permissionMode = "acceptEdits";
           renderChrome();
+        } else if (risk === "read") {
+          conv.allowReads = true;
         }
       }
     }

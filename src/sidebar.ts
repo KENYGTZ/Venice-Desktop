@@ -8,6 +8,7 @@ import { fillTopModelSelect, icons, toast } from "./ui";
 import { renderChrome, setOpt } from "./chrome";
 import { renderConversation } from "./thread";
 import { stop } from "./run";
+import { isWebMode } from "./app-mode";
 
 // ---------------------------------------------------------------- barre latérale
 
@@ -258,7 +259,8 @@ export function newChat() {
     mcp: true,
     media,
     promptId: state.settings.systemPrompts.some((p) => p.id === state.settings.defaultPrompt) ? state.settings.defaultPrompt : "",
-    permissionMode: state.settings.defaultPermission ?? "auto",
+    // Modo web: el agente trabaja en la carpeta personal; se empieza preguntando siempre.
+    permissionMode: isWebMode() ? "ask" : (state.settings.defaultPermission ?? "auto"),
     projectId: state.projectFilter || undefined,
   };
   state.selectedModel = defaultModelFor(state.mode);

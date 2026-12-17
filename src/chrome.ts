@@ -340,7 +340,8 @@ function renderWsPicker() {
   if (!show) return toggleWsMenu(false);
   const ws = state.draft.workspace;
   const l = ws ? workspaceLabel(ws) : null;
-  el.wsPicker.querySelector("span")!.textContent = l ? l.name : "Choisir un dossier";
+  // Modo web: sin carpeta elegida el agente trabaja en la carpeta personal.
+  el.wsPicker.querySelector("span")!.textContent = l ? l.name : isWebMode() ? "Carpeta personal" : "Choisir un dossier";
   el.wsPicker.classList.toggle("on", !!ws);
   el.wsPicker.classList.toggle("remote", !!l?.remote);
   el.wsPicker.title = l ? `${l.detail}\nCliquer pour changer de dossier` : "Choisir le dossier de travail : local ou serveur SSH";

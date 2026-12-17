@@ -292,10 +292,12 @@ export function toolCardHtml(tc: ToolCallRec, risk: Risk | undefined): string {
         ? `<button class="btn-ghost sm" data-approve="always">Toujours autoriser cet outil</button>`
         : risk === "write" && !tc.outside
           ? `<button class="btn-ghost sm" data-approve="always">Accepter toutes les modifications</button>`
-          : "";
+          : risk === "read" && !tc.outside
+            ? `<button class="btn-ghost sm" data-approve="always">Permitir lecturas en esta conversación</button>`
+            : "";
     const question = tc.outside
       ? `${risk === "write" ? "Modifier" : "Lire"} <strong>hors du projet</strong> : ${code(tc.outside, 200)} ?`
-      : risk === "exec" ? "Exécuter cette commande ?" : risk === "write" ? "Appliquer cette modification ?" : "Autoriser cet appel ?";
+      : risk === "exec" ? "Exécuter cette commande ?" : risk === "write" ? "Appliquer cette modification ?" : risk === "read" ? "¿Dejar que Venice lea esto? (se le envía el contenido)" : "Autoriser cet appel ?";
     approval = `<div class="tool-approve${tc.outside ? " outside" : ""}">
       <span>${question}</span>
       <span class="row">

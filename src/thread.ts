@@ -25,8 +25,8 @@ export function renderWelcome() {
       <p>Escribe abajo y elige el modelo: Venice responde aquí. El botón « Venice » de arriba enseña su página.</p>
       <p class="muted small">${
         cur
-          ? `Modo agente en <strong>${escapeHtml(cur.name)}</strong>: Venice puede leer archivos, editarlos y ejecutar comandos en esa carpeta. Te pedirá permiso según el menú de permisos.`
-          : "Para que trabaje en tu código, elige una carpeta con el botón de carpeta de la caja de texto (opcional)."
+          ? `Modo agente en <strong>${escapeHtml(cur.name)}</strong>: Venice puede leer archivos, editarlos y ejecutar comandos en esa carpeta, siempre con tu permiso según el menú de permisos.`
+          : "Modo agente en tu <strong>carpeta personal</strong> (Escritorio, Documentos, Descargas…): Venice puede leer, crear y editar archivos y ejecutar comandos, siempre con tu permiso según el menú de permisos. Para un proyecto concreto, elige otra carpeta con el botón de carpeta."
       }</p>
       <p class="muted small">Sin clave de API ni consumo: usa tu sesión de venice.ai.</p>
     </div>`;

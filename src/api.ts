@@ -314,6 +314,8 @@ export interface Conversation {
   mcp?: boolean;
   /** Mode Code : fichiers hors du dossier de projet autorisés (avec approbation). */
   systemAccess?: boolean;
+  /** Modo web: el usuario permitió las lecturas de archivos sin preguntar en esta conversación. */
+  allowReads?: boolean;
   /** Les messages génèrent des images au lieu de texte. */
   imageGen?: boolean;
   /** Second modèle qui répond aussi, pour comparer. */
@@ -591,6 +593,7 @@ export const api = {
   listWorkspaces: () => invoke<string[]>("list_workspaces"),
   forgetWorkspace: (path: string) => invoke<string[]>("forget_workspace", { path }),
   touchWorkspace: (path: string) => invoke<void>("touch_workspace", { path }),
+  homeWorkspace: () => invoke<string>("home_workspace"),
 
   processDocument: (dataBase64: string) => invoke<{ text: string; pages: number }>("process_document", { dataBase64 }),
   generateImage: (requestId: string, request: ImageRequest) =>
