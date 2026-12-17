@@ -1,7 +1,7 @@
 // Fase 2 (parte 2): que Venice controle la pantalla.
-// Bucle: capturo la pantalla -> se la mando a Venice pidiéndole UNA acción en JSON ->
-// la muestro y TÚ la apruebas (freno) -> la ejecuto en el escritorio -> repito.
-// Reutiliza el puente de Venice (veniceSend/veniceRead) sin tocar la máquina de chat.
+// Bucle cerrado: capturo la pantalla -> se la mando a Venice pidiéndole UNA acción en JSON ->
+// la muestro y TÚ la apruebas (freno) -> la ejecuto en el escritorio -> vuelvo a capturar para
+// verificar el resultado -> repito. Reutiliza el puente de Venice (veniceSend/veniceRead).
 import { api } from "./api";
 import type { DesktopAction } from "./api";
 import { $ } from "./state";
@@ -60,36 +60,28 @@ function parseAction(reply: string): Proposed | null {
   };
 }
 
-/** Lee el ancho/alto reales de la captura (para decirle a Venice en qué resolución mira). */
-function imageSize(dataUrl: string): Promise<{ w: number; h: number }> {
-  return new Promise((resolve) => {
-    const img = new Image();
-    img.onload = () => resolve({ w: img.naturalWidth, h: img.naturalHeight });
-    img.onerror = () => resolve({ w: 0, h: 0 });
-    img.src = dataUrl;
-  });
-}
-
 function systemPrompt(goal: string, w: number, h: number): string {
   return [
     "Controlas el ordenador del usuario. Te paso una CAPTURA de toda la pantalla",
-    `(resolución ${w}×${h} píxeles; 0,0 = esquina superior izquierda).`,
+    `(resolución real ${w}×${h} píxeles; 0,0 = esquina superior izquierda).`,
     `OBJETIVO del usuario: «${goal}».`,
     "",
     "Responde SIEMPRE con UN ÚNICO bloque JSON y nada más, con este formato:",
-    '```json',
+    "```json",
     '{"razon":"qué ves y por qué esta acción","accion":{"tipo":"click","x":100,"y":200,"texto":""}}',
-    '```',
-    "Tipos de acción: click, double_click, right_click, move (usan x,y) · type (escribe «texto») ·",
-    "key («texto» es una tecla SendKeys como {ENTER}, {TAB}, ^a) · done (cuando la tarea esté lista).",
-    "Una sola acción por respuesta. Después te enviaré una captura nueva del resultado.",
-    "Las coordenadas son píxeles absolutos de la captura.",
+    "```",
+    "Tipos de acción:",
+    "- click, double_click, right_click, move → usan x,y en píxeles absolutos de la captura.",
+    "- type → escribe el contenido de «texto» (cualquier carácter).",
+    "- key → «texto» es una tecla o combinación: ENTER, TAB, ESC, BACKSPACE, DELETE, UP, DOWN,",
+    "  LEFT, RIGHT, HOME, END, PAGEUP, PAGEDOWN, o combinaciones como CTRL+A, CTRL+C, ALT+F4.",
+    "- done → cuando la tarea esté terminada.",
+    "Una sola acción por respuesta. Después te mandaré una captura nueva del resultado para que lo verifiques.",
   ].join("\n");
 }
 
 /** Manda una captura + instrucción a Venice y espera su respuesta completa. */
-async function askVenice(prompt: string, dataUrl: string): Promise<string> {
-  const b64 = dataUrl.replace(/^data:[^;]+;base64,/, "");
+async function askVenice(prompt: string, b64: string): Promise<string> {
   const file: AttachFile = { name: `pantalla-${Date.now()}.png`, type: "image/png", b64 };
   const before = (await veniceInfo()).count;
   await veniceSend(prompt, before, [file]);
@@ -145,6 +137,8 @@ function waitDecision(auto: boolean): Promise<Decision> {
   });
 }
 
+const POINTER_KINDS = ["move", "click", "double_click", "right_click"];
+
 async function runLoop(goal: string, auto: boolean): Promise<void> {
   running = true;
   el("#sc-setup").hidden = true;
@@ -155,19 +149,23 @@ async function runLoop(goal: string, auto: boolean): Promise<void> {
   }
   for (let step = 1; running && step <= MAX_STEPS; step++) {
     logLine(`<b>Paso ${step}</b> · capturando la pantalla…`, "sc-muted");
-    let dataUrl: string;
+    let b64: string;
+    let w = 0;
+    let h = 0;
     try {
-      dataUrl = `data:image/png;base64,${await api.captureScreen()}`;
+      const cap = await api.captureScreen();
+      b64 = cap.b64;
+      w = cap.width;
+      h = cap.height;
     } catch (e) {
       logLine(`Error al capturar: ${msg(e)}`, "sc-err");
       break;
     }
-    const { w, h } = await imageSize(dataUrl);
     logLine("Pensando… (Venice está mirando la pantalla)", "sc-muted");
     showButtons({ stop: true });
     let reply: string;
     try {
-      reply = await askVenice(systemPrompt(goal, w, h), dataUrl);
+      reply = await askVenice(systemPrompt(goal, w, h), b64);
     } catch (e) {
       logLine(running ? `Venice no respondió: ${msg(e)}` : "Parado.", running ? "sc-err" : "sc-muted");
       break;
@@ -184,18 +182,27 @@ async function runLoop(goal: string, auto: boolean): Promise<void> {
       break;
     }
     logLine(`Acción propuesta: <b>${escapeHtml(describe(action))}</b>`, "sc-action-row");
+    // Aviso de ventana elevada (la entrada sintética no le llegaría).
+    if (POINTER_KINDS.includes(action.kind) && action.x != null && action.y != null) {
+      try {
+        if (await api.windowElevatedAt(action.x, action.y)) {
+          logLine("⚠ Esa zona parece de un programa abierto como administrador: el clic podría no surtir efecto.", "sc-warn");
+        }
+      } catch { /* si no se puede comprobar, seguimos sin aviso */ }
+    }
+    if (!running) break;
     showButtons(auto ? { stop: true } : { approve: true, reject: true, stop: true });
     const d = await waitDecision(auto);
     if (d === "stop") { running = false; logLine("⏹ Parado por ti.", "sc-muted"); break; }
     if (d === "reject") { logLine("↩ Rechazada. Fin de la sesión.", "sc-muted"); break; }
     try {
       await api.desktopAction({ kind: action.kind, x: action.x, y: action.y, text: action.text });
-      logLine("Ejecutada.", "sc-ok");
+      logLine("Ejecutada. Vuelvo a capturar para verificar…", "sc-ok");
     } catch (e) {
       logLine(`La acción falló: ${msg(e)}`, "sc-err");
       break;
     }
-    await sleep(500); // deja que la pantalla reaccione antes de la próxima captura
+    await sleep(600); // deja que la pantalla reaccione antes de la próxima captura
   }
   running = false;
   showButtons({ start: true });

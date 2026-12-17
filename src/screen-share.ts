@@ -11,8 +11,8 @@ export function initScreenShare(): void {
     if (btn.classList.contains("capturing")) return;
     btn.classList.add("capturing");
     try {
-      const b64 = await api.captureScreen();
-      state.pending.images.push(`data:image/png;base64,${b64}`);
+      const cap = await api.captureScreen();
+      state.pending.images.push(`data:image/png;base64,${cap.b64}`);
       renderAttachments();
       toast("Captura de tu pantalla añadida. Escribe tu pregunta y envíala para que Venice la vea.");
     } catch (e) {

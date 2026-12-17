@@ -508,6 +508,13 @@ export interface GitCommit {
 /** Jour → modèle → [entrée, sortie, requêtes, entrée lue en cache, entrée écrite en cache]. */
 export type UsageLog = Record<string, Record<string, number[]>>;
 
+export interface Capture {
+  b64: string;
+  width: number;
+  height: number;
+  scale: number;
+}
+
 export interface DesktopAction {
   kind: "move" | "click" | "double_click" | "right_click" | "type" | "key";
   x?: number;
@@ -530,9 +537,11 @@ export const api = {
   exportConversation: (id: string) => invoke<boolean>("export_conversation", { id }),
   dataDir: () => invoke<string>("data_dir"),
   /** Captura toda la pantalla y la devuelve en PNG base64 (para enseñársela a Venice). */
-  captureScreen: () => invoke<string>("capture_screen"),
+  captureScreen: () => invoke<Capture>("capture_screen"),
   /** Ejecuta una acción de ratón/teclado en el escritorio (tras aprobación del usuario). */
   desktopAction: (action: DesktopAction) => invoke<void>("desktop_action", { action }),
+  /** ¿La ventana bajo (x,y) de la captura es de un proceso elevado? (no le llegará la entrada) */
+  windowElevatedAt: (x: number, y: number) => invoke<boolean>("window_elevated_at", { x, y }),
   /** Sauvegarde chiffrée de toutes les données ; null si annulé. */
   exportBackup: (passphrase: string) => invoke<number | null>("export_backup", { passphrase }),
   importBackup: (passphrase: string, withSettings: boolean) => invoke<ImportReport | null>("import_backup", { passphrase, withSettings }),

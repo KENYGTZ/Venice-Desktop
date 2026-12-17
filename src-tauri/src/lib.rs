@@ -359,23 +359,121 @@ fn data_dir(app: AppHandle) -> CmdResult<String> {
     storage::data_dir(&app).map(|p| p.display().to_string())
 }
 
-/// Captura toda la pantalla (Windows, vía PowerShell + System.Drawing) y la devuelve en
-/// PNG base64, lista para adjuntarla al chat de Venice. No guarda ningún archivo en disco.
-#[tauri::command]
-fn capture_screen() -> CmdResult<String> {
-    const PS: &str = "Add-Type -AssemblyName System.Windows.Forms,System.Drawing; $b=[System.Windows.Forms.SystemInformation]::VirtualScreen; $bmp=New-Object System.Drawing.Bitmap($b.Width,$b.Height); $g=[System.Drawing.Graphics]::FromImage($bmp); $g.CopyFromScreen($b.X,$b.Y,0,0,$bmp.Size); $ms=New-Object System.IO.MemoryStream; $bmp.Save($ms,[System.Drawing.Imaging.ImageFormat]::Png); $g.Dispose(); $bmp.Dispose(); [Convert]::ToBase64String($ms.ToArray())";
-    let out = std::process::Command::new("powershell")
-        .args(["-NoProfile", "-NonInteractive", "-Command", PS])
+/// Script de entrada (captura de pantalla + ratón/teclado por SendInput, DPI-aware,
+/// y detección de ventana elevada) que se ejecuta en PowerShell.
+const INPUT_PS1: &str = r##"param([string]$Op,[int]$X=0,[int]$Y=0,[string]$Text='')
+$ErrorActionPreference='Stop'
+Add-Type @'
+using System;
+using System.Runtime.InteropServices;
+using System.Collections.Generic;
+public static class Win {
+  [DllImport("user32.dll")] public static extern bool SetProcessDpiAwarenessContext(IntPtr v);
+  [DllImport("user32.dll")] public static extern uint SendInput(uint n, INPUT[] p, int cb);
+  [DllImport("user32.dll")] public static extern int GetSystemMetrics(int i);
+  [DllImport("user32.dll")] public static extern IntPtr MonitorFromPoint(POINT pt, uint f);
+  [DllImport("user32.dll")] public static extern IntPtr WindowFromPoint(POINT pt);
+  [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+  [DllImport("user32.dll")] public static extern bool GetCursorPos(out POINT p);
+  [DllImport("shcore.dll")] public static extern int GetDpiForMonitor(IntPtr h, int t, out uint x, out uint y);
+  [DllImport("kernel32.dll", SetLastError=true)] public static extern IntPtr OpenProcess(uint a, bool inh, uint pid);
+  [DllImport("kernel32.dll")] public static extern bool CloseHandle(IntPtr h);
+  [StructLayout(LayoutKind.Sequential)] public struct POINT { public int x; public int y; }
+  [StructLayout(LayoutKind.Sequential)] public struct MOUSEINPUT { public int dx; public int dy; public uint mouseData; public uint dwFlags; public uint time; public IntPtr dwExtraInfo; }
+  [StructLayout(LayoutKind.Sequential)] public struct KEYBDINPUT { public ushort wVk; public ushort wScan; public uint dwFlags; public uint time; public IntPtr dwExtraInfo; }
+  [StructLayout(LayoutKind.Explicit)] public struct InputUnion { [FieldOffset(0)] public MOUSEINPUT mi; [FieldOffset(0)] public KEYBDINPUT ki; }
+  [StructLayout(LayoutKind.Sequential)] public struct INPUT { public uint type; public InputUnion u; }
+  public static void Dpi() { try { SetProcessDpiAwarenessContext((IntPtr)(-4)); } catch {} }
+  public static double Scale() { POINT p; p.x=0; p.y=0; IntPtr m=MonitorFromPoint(p,1); uint dx,dy; if(GetDpiForMonitor(m,0,out dx,out dy)==0){return dx/96.0;} return 1.0; }
+  static int Sz() { return Marshal.SizeOf(typeof(INPUT)); }
+  static INPUT MouseAbs(int x,int y,uint flags){ int vcx=GetSystemMetrics(78),vcy=GetSystemMetrics(79); INPUT i=new INPUT(); i.type=0; i.u.mi.dx=(int)(((long)x)*65535/((vcx>1)?(vcx-1):1)); i.u.mi.dy=(int)(((long)y)*65535/((vcy>1)?(vcy-1):1)); i.u.mi.dwFlags=flags; return i; }
+  public static void Move(int x,int y){ INPUT[] a=new INPUT[]{ MouseAbs(x,y,0x0001|0x8000|0x4000) }; SendInput(1,a,Sz()); }
+  public static void Click(int x,int y,uint down,uint up){ INPUT[] a=new INPUT[]{ MouseAbs(x,y,0x0001|0x8000|0x4000), MouseAbs(x,y,down|0x8000|0x4000), MouseAbs(x,y,up|0x8000|0x4000) }; SendInput(3,a,Sz()); }
+  public static void TypeText(string s){ List<INPUT> l=new List<INPUT>(); foreach(char c in s){ INPUT d=new INPUT(); d.type=1; d.u.ki.wScan=(ushort)c; d.u.ki.dwFlags=0x0004; INPUT up=new INPUT(); up.type=1; up.u.ki.wScan=(ushort)c; up.u.ki.dwFlags=0x0004|0x0002; l.Add(d); l.Add(up); } if(l.Count>0){ SendInput((uint)l.Count, l.ToArray(), Sz()); } }
+  static INPUT Vk(ushort vk,bool up){ INPUT k=new INPUT(); k.type=1; k.u.ki.wVk=vk; k.u.ki.dwFlags= up?(uint)0x0002:(uint)0; return k; }
+  public static void KeyVk(ushort[] mods, ushort vk){ List<INPUT> l=new List<INPUT>(); foreach(ushort m in mods){ l.Add(Vk(m,false)); } l.Add(Vk(vk,false)); l.Add(Vk(vk,true)); for(int i=mods.Length-1;i>=0;i--){ l.Add(Vk(mods[i],true)); } SendInput((uint)l.Count, l.ToArray(), Sz()); }
+  public static string Pos(){ POINT p; GetCursorPos(out p); return p.x+","+p.y; }
+  public static bool ElevatedAt(int x,int y){ int vx=GetSystemMetrics(76),vy=GetSystemMetrics(77); POINT p; p.x=x+vx; p.y=y+vy; IntPtr h=WindowFromPoint(p); if(h==IntPtr.Zero){return false;} uint pid; GetWindowThreadProcessId(h,out pid); if(pid==0){return false;} IntPtr ph=OpenProcess(0x0400,false,pid); if(ph==IntPtr.Zero){ int e=Marshal.GetLastWin32Error(); return e==5; } CloseHandle(ph); return false; }
+}
+'@
+[Win]::Dpi() | Out-Null
+switch ($Op) {
+  'move' { [Win]::Move($X,$Y) }
+  'click' { [Win]::Click($X,$Y,0x0002,0x0004) }
+  'double_click' { [Win]::Click($X,$Y,0x0002,0x0004); Start-Sleep -Milliseconds 60; [Win]::Click($X,$Y,0x0002,0x0004) }
+  'right_click' { [Win]::Click($X,$Y,0x0008,0x0010) }
+  'type' { [Win]::TypeText($Text) }
+  'key' {
+    $vk=@{ 'ENTER'=0x0D;'RETURN'=0x0D;'TAB'=0x09;'ESC'=0x1B;'ESCAPE'=0x1B;'BACKSPACE'=0x08;'BKSP'=0x08;'DELETE'=0x2E;'DEL'=0x2E;'HOME'=0x24;'END'=0x23;'UP'=0x26;'DOWN'=0x28;'LEFT'=0x25;'RIGHT'=0x27;'SPACE'=0x20;'PAGEUP'=0x21;'PAGEDOWN'=0x22;'INSERT'=0x2D }
+    $parts=$Text.ToUpper().Split('+')
+    $mods=New-Object System.Collections.Generic.List[uint16]
+    [uint16]$key=0
+    foreach($p in $parts){ $p=$p.Trim(); if($p -eq 'CTRL' -or $p -eq 'CONTROL'){ $mods.Add([uint16]0x11) } elseif($p -eq 'ALT'){ $mods.Add([uint16]0x12) } elseif($p -eq 'SHIFT'){ $mods.Add([uint16]0x10) } elseif($p -eq 'WIN'){ $mods.Add([uint16]0x5B) } elseif($vk.ContainsKey($p)){ $key=[uint16]$vk[$p] } elseif($p.Length -eq 1){ $key=[uint16][byte][char]$p } }
+    if($key -ne 0){ [Win]::KeyVk($mods.ToArray(), $key) }
+  }
+  'capture' {
+    Add-Type -AssemblyName System.Windows.Forms,System.Drawing
+    $b=[System.Windows.Forms.SystemInformation]::VirtualScreen
+    $bmp=New-Object System.Drawing.Bitmap($b.Width,$b.Height)
+    $g=[System.Drawing.Graphics]::FromImage($bmp)
+    $g.CopyFromScreen($b.X,$b.Y,0,0,$bmp.Size)
+    $ms=New-Object System.IO.MemoryStream
+    $bmp.Save($ms,[System.Drawing.Imaging.ImageFormat]::Png)
+    $g.Dispose(); $bmp.Dispose()
+    $b64=[Convert]::ToBase64String($ms.ToArray())
+    $scale=[Win]::Scale()
+    $o=[ordered]@{ b64=$b64; width=$b.Width; height=$b.Height; scale=$scale }
+    ConvertTo-Json -Compress -InputObject $o
+  }
+  'cursor' { [Win]::Pos() }
+  'elevated' { if([Win]::ElevatedAt($X,$Y)){ 'true' } else { 'false' } }
+  default { Write-Error "op desconocida: $Op" }
+}
+"##;
+
+/// Escribe el script a un temporal y lo ejecuta con los argumentos dados.
+fn run_input(args: &[&str]) -> CmdResult<std::process::Output> {
+    let path = std::env::temp_dir().join("venice-desktop-input.ps1");
+    std::fs::write(&path, INPUT_PS1).map_err(|e| format!("No pude preparar el script: {e}"))?;
+    std::process::Command::new("powershell")
+        .args(["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File"])
+        .arg(&path)
+        .args(args)
         .output()
-        .map_err(|e| format!("No pude lanzar PowerShell para capturar: {e}"))?;
+        .map_err(|e| format!("No pude ejecutar PowerShell: {e}"))
+}
+
+/// Captura de pantalla con sus dimensiones físicas y el factor DPI aplicado.
+#[derive(serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+struct Capture {
+    b64: String,
+    width: i32,
+    height: i32,
+    scale: f64,
+}
+
+/// Captura toda la pantalla en PNG base64 + ancho/alto en píxeles físicos y factor DPI,
+/// para que Venice sepa en qué resolución mira. No guarda ningún archivo.
+#[tauri::command]
+fn capture_screen() -> CmdResult<Capture> {
+    let out = run_input(&["-Op", "capture"])?;
     if !out.status.success() {
         return Err(format!("La captura de pantalla falló: {}", String::from_utf8_lossy(&out.stderr)));
     }
-    let b64 = String::from_utf8_lossy(&out.stdout).trim().to_string();
+    let json = String::from_utf8_lossy(&out.stdout);
+    let v: serde_json::Value = serde_json::from_str(json.trim())
+        .map_err(|e| format!("Captura ilegible: {e}"))?;
+    let b64 = v.get("b64").and_then(|x| x.as_str()).unwrap_or("").to_string();
     if b64.is_empty() {
         return Err("La captura de pantalla salió vacía.".into());
     }
-    Ok(b64)
+    Ok(Capture {
+        b64,
+        width: v.get("width").and_then(|x| x.as_i64()).unwrap_or(0) as i32,
+        height: v.get("height").and_then(|x| x.as_i64()).unwrap_or(0) as i32,
+        scale: v.get("scale").and_then(|x| x.as_f64()).unwrap_or(1.0),
+    })
 }
 
 /// Una acción de escritorio que Venice propone (control de pantalla).
@@ -388,61 +486,33 @@ struct DesktopAction {
     text: Option<String>,
 }
 
-/// Escapa un texto para SendKeys (+^%~(){}[] tienen significado especial).
-fn sendkeys_escape(s: &str) -> String {
-    let mut out = String::new();
-    for c in s.chars() {
-        match c {
-            '+' | '^' | '%' | '~' | '(' | ')' | '{' | '}' | '[' | ']' => {
-                out.push('{');
-                out.push(c);
-                out.push('}');
-            }
-            '\n' => out.push_str("{ENTER}"),
-            _ => out.push(c),
-        }
-    }
-    out
-}
-
-/// Ejecuta una acción de ratón/teclado en el escritorio (Windows, user32 + SendKeys).
+/// Ejecuta una acción de ratón/teclado en el escritorio (SendInput, DPI-aware).
 /// La UI solo la invoca tras tu aprobación explícita (control de pantalla con freno).
 #[tauri::command]
 fn desktop_action(action: DesktopAction) -> CmdResult<()> {
-    const HEADER: &str = r#"Add-Type -AssemblyName System.Windows.Forms; Add-Type 'using System;using System.Runtime.InteropServices;public class U{[DllImport("user32.dll")]public static extern bool SetCursorPos(int x,int y);[DllImport("user32.dll")]public static extern void mouse_event(uint f,uint x,uint y,uint d,int e);}';"#;
-    let body = match action.kind.as_str() {
-        "move" => format!("[U]::SetCursorPos({},{})", action.x.ok_or("falta x")?, action.y.ok_or("falta y")?),
-        "click" | "double_click" | "right_click" => {
-            let x = action.x.ok_or("falta x")?;
-            let y = action.y.ok_or("falta y")?;
-            let (down, up) = if action.kind == "right_click" { ("0x08", "0x10") } else { ("0x02", "0x04") };
-            let once = format!("[U]::mouse_event({down},0,0,0,0);[U]::mouse_event({up},0,0,0,0);");
-            let clicks = if action.kind == "double_click" {
-                format!("{once}Start-Sleep -Milliseconds 60;{once}")
-            } else {
-                once
-            };
-            format!("[U]::SetCursorPos({x},{y});Start-Sleep -Milliseconds 120;{clicks}")
-        }
-        "type" => {
-            let t = action.text.ok_or("falta el texto")?;
-            format!("[System.Windows.Forms.SendKeys]::SendWait('{}')", sendkeys_escape(&t).replace('\'', "''"))
-        }
-        "key" => {
-            let k = action.text.ok_or("falta la tecla")?;
-            format!("[System.Windows.Forms.SendKeys]::SendWait('{}')", k.replace('\'', "''"))
-        }
-        other => return Err(format!("acción desconocida: {other}")),
-    };
-    let script = format!("{HEADER}{body}");
-    let out = std::process::Command::new("powershell")
-        .args(["-NoProfile", "-NonInteractive", "-Command", &script])
-        .output()
-        .map_err(|e| format!("No pude ejecutar la acción: {e}"))?;
+    let valid = ["move", "click", "double_click", "right_click", "type", "key"];
+    if !valid.contains(&action.kind.as_str()) {
+        return Err(format!("acción desconocida: {}", action.kind));
+    }
+    let x = action.x.unwrap_or(0).to_string();
+    let y = action.y.unwrap_or(0).to_string();
+    let text = action.text.unwrap_or_default();
+    let out = run_input(&["-Op", &action.kind, "-X", &x, "-Y", &y, "-Text", &text])?;
     if !out.status.success() {
         return Err(format!("La acción falló: {}", String::from_utf8_lossy(&out.stderr)));
     }
     Ok(())
+}
+
+/// ¿La ventana bajo (x, y) —coordenadas de la captura— pertenece a un proceso elevado?
+/// Si lo es, la entrada sintética no le llegará (UIPI): la UI lo avisa antes de actuar.
+#[tauri::command]
+fn window_elevated_at(x: i32, y: i32) -> CmdResult<bool> {
+    let out = run_input(&["-Op", "elevated", "-X", &x.to_string(), "-Y", &y.to_string()])?;
+    if !out.status.success() {
+        return Err(format!("No pude comprobar la ventana: {}", String::from_utf8_lossy(&out.stderr)));
+    }
+    Ok(String::from_utf8_lossy(&out.stdout).trim() == "true")
 }
 
 
@@ -1305,6 +1375,7 @@ pub fn run() {
             data_dir,
             capture_screen,
             desktop_action,
+            window_elevated_at,
             chat_stream,
             export_backup,
             import_backup,
