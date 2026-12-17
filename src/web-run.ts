@@ -14,6 +14,7 @@ import { renderActivity, runToolCalls, saveCurrent } from "./run";
 import { veniceInfo, veniceOpenThread, veniceRead, veniceSend, veniceStop } from "./venice-bridge";
 import { showVenice } from "./venice-view";
 import { currentWebModel } from "./web-models";
+import { importedContext } from "./web-import";
 import { agentPreamble, NATIVE_NUDGE, parseToolCalls, resultsMessage, triedNativeTools, type ToolDefLite } from "./web-agent";
 
 export const WEB_MODEL = "venice-web";
@@ -60,7 +61,7 @@ async function homeHint(ws: string): Promise<string> {
 }
 
 /** En modo web toda conversación es un agente: sin carpeta elegida, la personal. */
-async function ensureAgent(conv: WebConversation) {
+export async function ensureAgent(conv: Conversation) {
   if (conv.workspace) return;
   conv.kind = "code";
   conv.workspace = await homeFolder();
@@ -190,7 +191,7 @@ export async function runWebTurn(prompt: string): Promise<Message | null> {
       // que antes era solo chat): primero las instrucciones del agente, luego la tarea.
       if (conv.webAgentFor !== conv.workspace) {
         const system = sysPrompt(conv).replace("(French by default)", "(Spanish by default)") + (await homeHint(conv.workspace!));
-        prompt = agentPreamble(system, tools) + prompt;
+        prompt = agentPreamble(system, tools) + importedContext(conv) + prompt;
         primed = true;
       }
     }

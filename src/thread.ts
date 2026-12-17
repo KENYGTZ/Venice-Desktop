@@ -13,6 +13,7 @@ import { initSpeech, speak, speakingId } from "./speech";
 import { openLightbox } from "./lightbox";
 import { openSettings } from "./settings-ui";
 import { isWebMode } from "./app-mode";
+import { openImportDialog } from "./web-import";
 
 // ---------------------------------------------------------------- messages
 
@@ -29,6 +30,8 @@ export function renderWelcome() {
           : "Modo agente en tu <strong>carpeta personal</strong> (Escritorio, Documentos, Descargas…): Venice puede leer, crear y editar archivos y ejecutar comandos, siempre con tu permiso según el menú de permisos. Para un proyecto concreto, elige otra carpeta con el botón de carpeta."
       }</p>
       <p class="muted small">Sin clave de API ni consumo: usa tu sesión de venice.ai.</p>
+      <p><button class="btn-ghost sm" data-import-chat>📥 Importar conversación…</button></p>
+      <p class="muted small">¿Tienes un chat del modo Agente en otro navegador? Cópialo y pégalo aquí para que Venice siga donde lo dejaste.</p>
     </div>`;
     return;
   }
@@ -112,6 +115,9 @@ function projectBanner(): string {
 }
 
 function messageHtml(m: Message, next: Message | undefined): string {
+  if (m.role === "user" && m.imported) {
+    return `<div class="msg imported" data-id="${m.id}"><details><summary>📥 Conversación importada · ${m.content.length.toLocaleString("es-ES")} caracteres (Venice la recibe como contexto en tu primer mensaje)</summary><pre>${escapeHtml(m.content)}</pre></details></div>`;
+  }
   if (m.role === "user" && m.auto) {
     return `<div class="msg auto" data-id="${m.id}">↻ Relance automatique : l'agent avait annoncé une action sans l'exécuter</div>`;
   }
@@ -327,6 +333,7 @@ export function rerenderMessage(m: Message, force = false) {
 el.messages.addEventListener("click", async (ev) => {
   const t = ev.target as HTMLElement;
   if (t.closest("[data-open-settings]")) return openSettings();
+  if (t.closest("[data-import-chat]")) return openImportDialog();
   if (t.closest("[data-pick-ws]")) return chooseWorkspace();
   if (t.closest("[data-ssh]")) return openSshDialog();
   if (t.closest("[data-edit-project]")) return openProjectDialog(findProject(opts().projectId));

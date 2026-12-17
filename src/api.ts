@@ -241,6 +241,8 @@ export interface Message {
   error?: string;
   cancelled?: boolean;
   toolCalls?: ToolCallRec[];
+  /** Modo web: conversación pegada por el usuario como contexto para Venice. */
+  imported?: boolean;
   /** Relance envoyée automatiquement par l'application. */
   auto?: boolean;
   /** Sources de la recherche web intégrée de Venice. */

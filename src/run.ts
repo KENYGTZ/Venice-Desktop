@@ -121,7 +121,7 @@ export async function send() {
 export const runTurn = () => {
   if (isWebMode()) {
     // Regenerar / editar en modo web: se reenvía a Venice el último mensaje del usuario.
-    const last = [...(state.current?.messages ?? [])].reverse().find((m) => m.role === "user");
+    const last = [...(state.current?.messages ?? [])].reverse().find((m) => m.role === "user" && !m.imported);
     return last ? runWebTurn(last.content) : Promise.resolve(null);
   }
   switch (state.mediaMode) {

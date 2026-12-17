@@ -655,6 +655,24 @@
       </form>
     </dialog>
 
+    <dialog id="import-dialog">
+      <form id="import-form" autocomplete="off">
+        <div class="settings-head">
+          <h2>Importar conversación</h2>
+        </div>
+        <fieldset>
+          <p class="muted small">En Opera (o donde tengas el chat) abre la conversación de Venice, pulsa Ctrl+A y Ctrl+C, y pégala aquí con Ctrl+V. Venice la recibirá como contexto en tu primer mensaje, junto con las instrucciones para usar código en tu PC.</p>
+          <label>Título <input id="import-title" type="text" placeholder="Por ejemplo: Juego en Godot" /></label>
+          <label>Conversación <textarea id="import-text" rows="14" spellcheck="false" placeholder="Pega aquí el chat copiado…"></textarea></label>
+          <p class="muted small" id="import-count"></p>
+        </fieldset>
+        <div class="dialog-actions">
+          <button type="button" class="btn-ghost" id="import-cancel">Cancelar</button>
+          <button type="submit" class="btn-primary">Importar</button>
+        </div>
+      </form>
+    </dialog>
+
     <dialog id="project-dialog">
       <form id="project-form" autocomplete="off">
         <div class="settings-head">
