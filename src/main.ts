@@ -29,6 +29,10 @@ import { applyAppMode, isWebMode } from "./app-mode";
 import { initWebModels } from "./web-models";
 import { initImport } from "./web-import";
 import "./attachments";
+import { applyI18n, initLang } from "./i18n";
+
+initLang();
+applyI18n();
 
 $("#open-settings").addEventListener("click", () => openSettings());
 $("#open-gallery").addEventListener("click", () => openGallery());

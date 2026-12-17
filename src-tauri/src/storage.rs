@@ -36,6 +36,8 @@ pub struct Settings {
     /// « web » : le chat passe par la vue web de Venice, sans clé d'API ;
     /// « api » : client API et agent automatique (clé requise).
     pub app_mode: String,
+    /// Langue de l'interface : « es » (defaut) ou « fr ».
+    pub lang: String,
     /// « venice » (recherche intégrée de l'API), « brave » / « google » (outil web_search via
     /// /augment/search) ou « searxng » (instance auto-hébergée).
     pub web_search_provider: String,
@@ -167,6 +169,7 @@ impl Default for Settings {
             theme: "system".into(),
             send_on_enter: true,
             app_mode: "web".into(),
+            lang: "es".into(),
             web_search_provider: "venice".into(),
             web_search_mode: "auto".into(),
             searxng_url: String::new(),

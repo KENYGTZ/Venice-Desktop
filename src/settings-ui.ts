@@ -7,6 +7,7 @@ import { $, defaultModelFor, el, errMsg, state, uid } from "./state";
 import { applyTheme, autoModel, copy, fillModelSelect, fillTopModelSelect, loadModels, toast } from "./ui";
 import { newChat, refreshConvs, renderSidebar } from "./sidebar";
 import { applyAppMode, isWebMode } from "./app-mode";
+import { setLang } from "./i18n";
 import { refreshWebModels } from "./web-models";
 import { renderChrome } from "./chrome";
 import { renderWelcome } from "./thread";
@@ -81,6 +82,7 @@ const s = {
   sttVocab: $<HTMLTextAreaElement>("#s-stt-vocab"),
   encrypt: $<HTMLInputElement>("#s-encrypt"),
   shortcut: $<HTMLInputElement>("#s-shortcut"),
+  lang: $<HTMLSelectElement>("#s-lang"),
   semantic: $<HTMLInputElement>("#s-semantic"),
   embeddingModel: $<HTMLInputElement>("#s-embedding-model"),
   backupPass: $<HTMLInputElement>("#backup-pass"),
@@ -564,6 +566,8 @@ export async function openSettings(tab = "general") {
   s.sttVocab.value = st.transcriptionVocabulary ?? "";
   s.encrypt.checked = st.encryptData !== false;
   s.shortcut.value = st.globalShortcut ?? "";
+  s.lang.value = st.lang === "fr" ? "fr" : "es";
+  setLang(s.lang.value === "fr" ? "fr" : "es");
   s.semantic.checked = !!st.semanticSearch;
   s.embeddingModel.value = st.embeddingModel ?? "";
   s.backupPass.value = "";
@@ -610,6 +614,8 @@ $("#delete-key").addEventListener("click", async () => {
 
 $("#settings-cancel").addEventListener("click", () => el.settings.close());
 s.theme.addEventListener("change", () => applyTheme(s.theme.value as Settings["theme"]));
+// Se aplica al cambiar, sin reiniciar.
+s.lang.addEventListener("change", () => setLang(s.lang.value === "fr" ? "fr" : "es"));
 // En modo web no se pide clave: el bloque de la clave solo se ve en modo api.
 s.appMode.addEventListener("change", () => (s.keyFieldset.hidden = s.appMode.value === "web"));
 el.settings.addEventListener("close", () => applyTheme(state.settings.theme));
@@ -666,6 +672,7 @@ $("#settings-form").addEventListener("submit", async (e) => {
     transcriptionVocabulary: s.sttVocab.value,
     encryptData: s.encrypt.checked,
     globalShortcut: s.shortcut.value.trim(),
+    lang: s.lang.value === "fr" ? "fr" : "es",
     semanticSearch: s.semantic.checked,
     embeddingModel: s.embeddingModel.value.trim(),
   };

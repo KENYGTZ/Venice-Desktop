@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Venice Desktop</title>
+    <title data-i18n="t98">Venice Desktop</title>
     <link rel="icon" href="data:," />
     <script type="module" src="/src/main.ts"></script>
   </head>
@@ -11,40 +11,40 @@
     <div id="app-bg"><div id="app-bg-media"></div></div>
     <div id="rgb-frame"></div>
     <div id="app">
-      <div id="venice-zone" hidden><div id="venice-banner" hidden>Modo web: el chat va por la ventana de Venice</div></div>
-      <div id="venice-divider" title="Redimensionar la vista de Venice" hidden></div>
+      <div id="venice-zone" hidden><div id="venice-banner" hidden data-i18n="t99">Modo web: el chat va por la ventana de Venice</div></div>
+      <div id="venice-divider" data-i18n-title="a37" title="Redimensionar la vista de Venice" hidden></div>
       <aside id="sidebar">
         <div class="sidebar-top">
           <div class="mode-tabs" role="tablist">
-            <button data-mode="chat" class="active" title="Conversaciones (Ctrl+1)">
-              <svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-6.4A8 8 0 1 1 21 12z" /></svg>Chat
+            <button data-mode="chat" class="active" data-i18n-title="a38" title="Conversaciones (Ctrl+1)">
+              <svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-6.4A8 8 0 1 1 21 12z" /></svg><span data-i18n="t100">Chat</span>
             </button>
-            <button data-mode="code" title="Agente de código (Ctrl+2)">
-              <svg viewBox="0 0 24 24"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6" /></svg>Code
+            <button data-mode="code" data-i18n-title="a39" title="Agente de código (Ctrl+2)">
+              <svg viewBox="0 0 24 24"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6" /></svg><span data-i18n="t101">Code</span>
             </button>
           </div>
           <div class="project-bar">
-            <select id="project-select" title="Proyecto: filtra las conversaciones; las nuevas se asocian a él"></select>
-            <button type="button" id="project-edit" class="icon-btn sm" title="Editar el proyecto" hidden>
+            <select id="project-select" data-i18n-title="a40" title="Proyecto: filtra las conversaciones; las nuevas se asocian a él"></select>
+            <button type="button" id="project-edit" class="icon-btn sm" data-i18n-title="a41" title="Editar el proyecto" hidden>
               <svg viewBox="0 0 24 24"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" /></svg>
             </button>
           </div>
-          <button id="new-chat" class="btn-new" title="Nueva conversación (Ctrl+N)">
+          <button id="new-chat" class="btn-new" data-i18n-title="a42" title="Nueva conversación (Ctrl+N)">
             <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>
-            <span id="new-chat-label">Nueva conversación</span>
+            <span id="new-chat-label" data-i18n="t102">Nueva conversación</span>
           </button>
-          <input id="search" type="search" placeholder="Buscar…" autocomplete="off" />
+          <input id="search" type="search" data-i18n-placeholder="a1" placeholder="Buscar…" autocomplete="off" />
         </div>
         <nav id="conv-list"></nav>
         <div class="sidebar-bottom">
           <button id="plan-chip" type="button" class="plan-chip" hidden></button>
-          <button id="open-gallery" class="btn-ghost" title="Todas las imágenes generadas">
+          <button id="open-gallery" class="btn-ghost" data-i18n-title="a43" title="Todas las imágenes generadas">
             <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></svg>
-            Galería
+            <span data-i18n="t103">Galería</span>
           </button>
-          <button id="open-settings" class="btn-ghost" title="Ajustes (Ctrl+,)">
+          <button id="open-settings" class="btn-ghost" data-i18n-title="a44" title="Ajustes (Ctrl+,)">
             <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" /></svg>
-            Ajustes
+            <span data-i18n="t104">Ajustes</span>
           </button>
         </div>
       </aside>
@@ -52,12 +52,12 @@
       <main id="main">
         <div id="update-banner" hidden></div>
         <header id="topbar">
-          <button id="toggle-sidebar" class="icon-btn" title="Mostrar/ocultar la barra lateral (Ctrl+B)">
+          <button id="toggle-sidebar" class="icon-btn" data-i18n-title="a45" title="Mostrar/ocultar la barra lateral (Ctrl+B)">
             <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M9 4v16" /></svg>
           </button>
-          <button id="venice-btn" class="chip-btn" title="Mostrar u ocultar la página de Venice">Venice</button>
+          <button id="venice-btn" class="chip-btn" data-i18n-title="a46" title="Mostrar u ocultar la página de Venice" data-i18n="t105">Venice</button>
           <h1 id="conv-title"></h1>
-          <button id="ws-chip" class="chip-btn" title="Abrir la carpeta del proyecto" hidden>
+          <button id="ws-chip" class="chip-btn" data-i18n-title="a47" title="Abrir la carpeta del proyecto" hidden>
             <svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg>
             <span></span>
           </button>
@@ -65,21 +65,21 @@
             <svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z" /><path d="M14 3v6h6M8 13h8M8 17h5" /></svg>
             <span></span>
           </button>
-          <button id="git-btn" class="chip-btn git-btn" title="Git (Ctrl+G)" hidden>
+          <button id="git-btn" class="chip-btn git-btn" data-i18n-title="a48" title="Git (Ctrl+G)" hidden>
             <svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5" /><circle cx="6" cy="18" r="2.5" /><circle cx="18" cy="8" r="2.5" /><path d="M6 8.5v7M18 10.5c0 4-6 3-10.5 6" /></svg>
-            <span>git</span>
+            <span data-i18n="t106">git</span>
           </button>
-          <select id="perm-select" title="Permisos del agente" hidden>
-            <option value="ask">Preguntar todo</option>
-            <option value="acceptEdits">Ediciones auto</option>
-            <option value="auto">Autónomo</option>
+          <select id="perm-select" data-i18n-title="a49" title="Permisos del agente" hidden>
+            <option value="ask" data-i18n="t107">Preguntar todo</option>
+            <option value="acceptEdits" data-i18n="t108">Ediciones auto</option>
+            <option value="auto" data-i18n="t109">Autónomo</option>
           </select>
-          <select id="prompt-select" title="Instrucciones del sistema" hidden></select>
-          <select id="effort-select" title="Esfuerzo de razonamiento" hidden></select>
-          <select id="compare-select" title="Comparar con un segundo modelo" hidden></select>
-          <select id="conv-project" title="Proyecto de la conversación" hidden></select>
-          <select id="model-select" title="Modelo"></select>
-          <button id="export-btn" class="icon-btn" title="Exportar a Markdown" hidden>
+          <select id="prompt-select" data-i18n-title="a50" title="Instrucciones del sistema" hidden></select>
+          <select id="effort-select" data-i18n-title="a51" title="Esfuerzo de razonamiento" hidden></select>
+          <select id="compare-select" data-i18n-title="a52" title="Comparar con un segundo modelo" hidden></select>
+          <select id="conv-project" data-i18n-title="a53" title="Proyecto de la conversación" hidden></select>
+          <select id="model-select" data-i18n-title="a54" title="Modelo"></select>
+          <button id="export-btn" class="icon-btn" data-i18n-title="a55" title="Exportar a Markdown" hidden>
             <svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14" /></svg>
           </button>
         </header>
@@ -92,98 +92,98 @@
           <div id="slash-menu" class="ws-menu slash-menu" hidden></div>
           <form id="composer">
             <div id="attachments"></div>
-            <textarea id="input" rows="1" placeholder="Escribe a Venice…" autocomplete="off" spellcheck="true"></textarea>
+            <textarea id="input" rows="1" data-i18n-placeholder="a2" placeholder="Escribe a Venice…" autocomplete="off" spellcheck="true"></textarea>
             <div class="composer-actions">
-              <button type="button" id="ws-picker" class="toggle ws-picker" title="Carpeta de trabajo del agente" hidden>
+              <button type="button" id="ws-picker" class="toggle ws-picker" data-i18n-title="a56" title="Carpeta de trabajo del agente" hidden>
                 <svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg>
-                <span>Elegir una carpeta</span>
+                <span data-i18n="t110">Elegir una carpeta</span>
                 <svg class="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></svg>
               </button>
-              <button type="button" id="attach-btn" class="icon-btn" title="Adjuntar una imagen, un PDF o un archivo de texto">
+              <button type="button" id="attach-btn" class="icon-btn" data-i18n-title="a57" title="Adjuntar una imagen, un PDF o un archivo de texto">
                 <svg viewBox="0 0 24 24"><path d="M21.44 11.05 12.25 20.24a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" /></svg>
               </button>
               <input id="file-input" type="file" multiple hidden />
-              <button type="button" id="web-toggle" class="toggle" title="Búsqueda web">
-                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></svg>Web
+              <button type="button" id="web-toggle" class="toggle" data-i18n-title="a58" title="Búsqueda web">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></svg><span data-i18n="t111">Web</span>
               </button>
-              <button type="button" id="img-toggle" class="toggle" title="Generación de imágenes: tus mensajes se convierten en descripciones de imágenes" hidden>
-                <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="8.5" cy="8.5" r="1.5" /><path d="m21 15-5-5L5 21" /></svg>Image
+              <button type="button" id="img-toggle" class="toggle" data-i18n-title="a59" title="Generación de imágenes: tus mensajes se convierten en descripciones de imágenes" hidden>
+                <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="8.5" cy="8.5" r="1.5" /><path d="m21 15-5-5L5 21" /></svg><span data-i18n="t112">Image</span>
               </button>
-              <select id="img-aspect" class="aspect-select" title="Formato de la imagen" hidden></select>
-              <select id="img-variants" class="aspect-select" title="Número de imágenes por generación" hidden>
+              <select id="img-aspect" class="aspect-select" data-i18n-title="a60" title="Formato de la imagen" hidden></select>
+              <select id="img-variants" class="aspect-select" data-i18n-title="a61" title="Número de imágenes por generación" hidden>
                 <option value="1">×1</option>
                 <option value="2">×2</option>
                 <option value="3">×3</option>
                 <option value="4">×4</option>
               </select>
-              <button type="button" id="seed-chip" class="toggle on" title="Semilla reutilizada para las próximas imágenes (haz clic para volver al azar)" hidden></button>
-              <button type="button" id="vid-toggle" class="toggle" title="Generación de vídeos" hidden>
-                <svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2" /><path d="m16 10 5-3v10l-5-3z" /></svg>Vídeo
+              <button type="button" id="seed-chip" class="toggle on" data-i18n-title="a62" title="Semilla reutilizada para las próximas imágenes (haz clic para volver al azar)" hidden></button>
+              <button type="button" id="vid-toggle" class="toggle" data-i18n-title="a63" title="Generación de vídeos" hidden>
+                <svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2" /><path d="m16 10 5-3v10l-5-3z" /></svg><span data-i18n="t113">Vídeo</span>
               </button>
-              <button type="button" id="music-toggle" class="toggle" title="Generación de música y sonidos" hidden>
-                <svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="18" cy="16" r="3" /></svg>Música
+              <button type="button" id="music-toggle" class="toggle" data-i18n-title="a64" title="Generación de música y sonidos" hidden>
+                <svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="18" cy="16" r="3" /></svg><span data-i18n="t114">Música</span>
               </button>
               <span id="media-opts" class="media-opts" hidden></span>
-              <button type="button" id="sys-toggle" class="toggle sys-toggle" hidden title="Acceso al sistema: permitir que el agente lea y modifique archivos fuera de la carpeta del proyecto (p. ej. /etc). Cada modificación fuera del proyecto pide tu aprobación.">
-                <svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z" /><path d="M9 12h6" /></svg><span>Sistema</span>
+              <button type="button" id="sys-toggle" class="toggle sys-toggle" hidden data-i18n-title="a65" title="Acceso al sistema: permitir que el agente lea y modifique archivos fuera de la carpeta del proyecto (p. ej. /etc). Cada modificación fuera del proyecto pide tu aprobación.">
+                <svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z" /><path d="M9 12h6" /></svg><span data-i18n="t115">Sistema</span>
               </button>
-              <button type="button" id="mcp-toggle" class="toggle" title="Herramientas MCP" hidden>
-                <svg viewBox="0 0 24 24"><path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4" /></svg><span>MCP</span>
+              <button type="button" id="mcp-toggle" class="toggle" data-i18n-title="a66" title="Herramientas MCP" hidden>
+                <svg viewBox="0 0 24 24"><path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4" /></svg><span data-i18n="t116">MCP</span>
               </button>
-              <select id="web-model" class="aspect-select web-model" title="Modelo de Venice"></select>
+              <select id="web-model" class="aspect-select web-model" data-i18n-title="a67" title="Modelo de Venice"></select>
               <span id="hint"></span>
               <span id="dictation" hidden><span class="rec-dot"></span><span class="rec-level"><i></i></span><span id="dictation-time">0:00</span></span>
               <span id="usage-info" hidden></span>
               <button type="button" id="ctx-meter" class="ctx-meter" hidden></button>
-              <button type="button" id="screen-btn" class="icon-btn screen-btn" title="Enseñar mi pantalla a Venice (captura)">
+              <button type="button" id="screen-btn" class="icon-btn screen-btn" data-i18n-title="a68" title="Enseñar mi pantalla a Venice (captura)">
                 <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2" /><path d="M8 21h8M12 17v4" /></svg>
               </button>
-              <button type="button" id="control-btn" class="icon-btn control-btn" title="Dejar que Venice controle la pantalla (con tu aprobación)">
+              <button type="button" id="control-btn" class="icon-btn control-btn" data-i18n-title="a69" title="Dejar que Venice controle la pantalla (con tu aprobación)">
                 <svg viewBox="0 0 24 24"><path d="M5 3l14 7-6 2-2 6z" /></svg>
               </button>
-              <button type="button" id="voice-btn" class="icon-btn voice-btn" title="Conversación por voz">
+              <button type="button" id="voice-btn" class="icon-btn voice-btn" data-i18n-title="a70" title="Conversación por voz">
                 <svg viewBox="0 0 24 24"><path d="M3 14v-2a9 9 0 0 1 18 0v2" /><rect x="2" y="14" width="5" height="7" rx="2" /><rect x="17" y="14" width="5" height="7" rx="2" /></svg>
               </button>
-              <button type="button" id="mic-btn" class="icon-btn mic-btn" title="Dictado por voz (Ctrl+Mayús+D)">
+              <button type="button" id="mic-btn" class="icon-btn mic-btn" data-i18n-title="a71" title="Dictado por voz (Ctrl+Mayús+D)">
                 <svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg>
               </button>
-              <button type="submit" id="send-btn" class="send" title="Enviar">
+              <button type="submit" id="send-btn" class="send" data-i18n-title="a72" title="Enviar">
                 <svg class="i-send" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7" /></svg>
                 <svg class="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" /></svg>
               </button>
             </div>
           </form>
-          <p class="disclaimer">Las respuestas pueden contener errores. Las conversaciones se guardan solo en este dispositivo.</p>
+          <p class="disclaimer" data-i18n="t117">Las respuestas pueden contener errores. Las conversaciones se guardan solo en este dispositivo.</p>
         </footer>
-        <div id="drop-overlay" hidden>Suelta aquí tus archivos</div>
+        <div id="drop-overlay" hidden data-i18n="t118">Suelta aquí tus archivos</div>
 
         <aside id="git-panel" hidden>
           <header class="git-head">
-            <strong>Git</strong>
-            <select id="git-branch" title="Cambiar de rama"></select>
-            <input id="git-new-branch" placeholder="nombre-de-rama (Enter)" spellcheck="false" hidden />
+            <strong data-i18n="t119">Git</strong>
+            <select id="git-branch" data-i18n-title="a73" title="Cambiar de rama"></select>
+            <input id="git-new-branch" data-i18n-placeholder="a3" placeholder="nombre-de-rama (Enter)" spellcheck="false" hidden />
             <span class="spacer"></span>
-            <button type="button" class="icon-btn sm" id="git-refresh" title="Actualizar">
+            <button type="button" class="icon-btn sm" id="git-refresh" data-i18n-title="a74" title="Actualizar">
               <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg>
             </button>
-            <button type="button" class="icon-btn sm" id="git-close" title="Cerrar">×</button>
+            <button type="button" class="icon-btn sm" id="git-close" data-i18n-title="a75" title="Cerrar">×</button>
           </header>
           <div class="git-sync">
-            <button type="button" class="btn-ghost sm" data-git-sync="fetch" title="git fetch --prune">Recuperar</button>
-            <button type="button" class="btn-ghost sm" data-git-sync="pull" title="git pull --ff-only">Traer <span id="git-behind"></span></button>
-            <button type="button" class="btn-ghost sm" data-git-sync="push" title="git push">Subir <span id="git-ahead"></span></button>
+            <button type="button" class="btn-ghost sm" data-git-sync="fetch" data-i18n-title="a76" title="git fetch --prune" data-i18n="t120">Recuperar</button>
+            <button type="button" class="btn-ghost sm" data-git-sync="pull" data-i18n-title="a77" title="git pull --ff-only"><span data-i18n="t121">Traer</span> <span id="git-behind"></span></button>
+            <button type="button" class="btn-ghost sm" data-git-sync="push" data-i18n-title="a78" title="git push"><span data-i18n="t122">Subir</span> <span id="git-ahead"></span></button>
             <span id="git-upstream" class="muted small"></span>
           </div>
           <div id="git-body"></div>
           <div id="git-diff" hidden></div>
           <div class="git-commit">
-            <textarea id="git-message" rows="3" placeholder="Mensaje de commit"></textarea>
+            <textarea id="git-message" rows="3" data-i18n-placeholder="a4" placeholder="Mensaje de commit"></textarea>
             <div class="row end">
-              <button type="button" class="btn-ghost sm" id="git-generate" title="Redactar el mensaje a partir del diff indexado">✨ Generar</button>
-              <button type="button" class="btn-primary sm" id="git-commit">Commit</button>
+              <button type="button" class="btn-ghost sm" id="git-generate" data-i18n-title="a79" title="Redactar el mensaje a partir del diff indexado" data-i18n="t123">✨ Generar</button>
+              <button type="button" class="btn-primary sm" id="git-commit" data-i18n="t124">Commit</button>
             </div>
           </div>
-          <details id="git-history"><summary>Historial</summary><ul id="git-log"></ul></details>
+          <details id="git-history"><summary data-i18n="t125">Historial</summary><ul id="git-log"></ul></details>
         </aside>
       </main>
     </div>
@@ -191,244 +191,250 @@
     <dialog id="settings">
       <form id="settings-form" method="dialog">
         <div class="settings-head">
-          <h2>Ajustes</h2>
+          <h2 data-i18n="t126">Ajustes</h2>
           <nav class="settings-tabs">
-            <button type="button" data-tab="general" class="active">General</button>
-            <button type="button" data-tab="tools">Herramientas</button>
-            <button type="button" data-tab="mcp">MCP</button>
-            <button type="button" data-tab="code">Código</button>
-            <button type="button" data-tab="usage">Uso</button>
+            <button type="button" data-tab="general" class="active" data-i18n="t127">General</button>
+            <button type="button" data-tab="tools" data-i18n="t128">Herramientas</button>
+            <button type="button" data-tab="mcp" data-i18n="t129">MCP</button>
+            <button type="button" data-tab="code" data-i18n="t130">Código</button>
+            <button type="button" data-tab="usage" data-i18n="t131">Uso</button>
           </nav>
         </div>
 
         <div class="tab" data-tab="general">
           <fieldset>
-            <legend>Modo</legend>
-            <label>Modo
+            <legend data-i18n="t132">Modo</legend>
+            <label><span data-i18n="t133">Modo</span>
               <select id="s-app-mode">
-                <option value="web">web</option>
-                <option value="api">api</option>
+                <option value="web" data-i18n="t134">web</option>
+                <option value="api" data-i18n="t135">api</option>
               </select>
             </label>
-            <p class="muted small">web = el chat va en la ventana de Venice, sin clave ni consumo; api = agente automático, requiere clave.</p>
+            <p class="muted small" data-i18n="t136">web = el chat va en la ventana de Venice, sin clave ni consumo; api = agente automático, requiere clave.</p>
           </fieldset>
 
           <fieldset id="s-key-fieldset">
-            <legend>Clave API de Venice</legend>
+            <legend data-i18n="t137">Clave API de Venice</legend>
             <p class="muted" id="key-status"></p>
             <div class="row">
-              <input id="api-key" type="password" placeholder="Pega tu clave API" autocomplete="off" spellcheck="false" />
-              <button type="button" id="save-key" class="btn-primary">Guardar</button>
-              <button type="button" id="delete-key" class="btn-ghost danger">Eliminar</button>
+              <input id="api-key" type="password" data-i18n-placeholder="a5" placeholder="Pega tu clave API" autocomplete="off" spellcheck="false" />
+              <button type="button" id="save-key" class="btn-primary" data-i18n="t138">Guardar</button>
+              <button type="button" id="delete-key" class="btn-ghost danger" data-i18n="t139">Eliminar</button>
             </div>
             <p class="muted small">
-              Guardada en el llavero del sistema (Keychain, Administrador de credenciales, Secret Service), nunca en claro en el disco.
-              <a href="https://venice.ai/settings/api" data-external>Obtener una clave</a>
+              <span data-i18n="t140">Guardada en el llavero del sistema (Keychain, Administrador de credenciales, Secret Service), nunca en claro en el disco.</span>
+              <a href="https://venice.ai/settings/api" data-external data-i18n="t141">Obtener una clave</a>
             </p>
           </fieldset>
 
           <fieldset>
-            <legend>Modelo y generación</legend>
-            <label>Modelo por defecto (Chat) <select id="s-model"></select></label>
-            <p class="muted small">«Automático» sigue el modelo recomendado por Venice, que cambia con el catálogo.</p>
+            <legend data-i18n="t142">Modelo y generación</legend>
+            <label><span data-i18n="t143">Modelo por defecto (Chat)</span> <select id="s-model"></select></label>
+            <p class="muted small" data-i18n="t144">«Automático» sigue el modelo recomendado por Venice, que cambia con el catálogo.</p>
             <div class="grid2">
-              <label>Temperatura <input id="s-temp" type="number" min="0" max="1.5" step="0.1" placeholder="por defecto del modelo" /></label>
-              <label>Tokens máx. <input id="s-max" type="number" min="1" step="1" placeholder="ilimitado" /></label>
+              <label><span data-i18n="t145">Temperatura</span> <input id="s-temp" type="number" min="0" max="1.5" step="0.1" data-i18n-placeholder="a6" placeholder="por defecto del modelo" /></label>
+              <label><span data-i18n="t146">Tokens máx.</span> <input id="s-max" type="number" min="1" step="1" data-i18n-placeholder="a7" placeholder="ilimitado" /></label>
             </div>
           </fieldset>
 
           <fieldset>
-            <legend>Instrucciones del sistema</legend>
-            <p class="muted small">Guarda varios juegos de instrucciones (rol, tono, formato…) y elígelos para cada conversación en el menú de arriba. El marcado como «por defecto» se aplica a las conversaciones nuevas.</p>
+            <legend data-i18n="t147">Instrucciones del sistema</legend>
+            <p class="muted small" data-i18n="t148">Guarda varios juegos de instrucciones (rol, tono, formato…) y elígelos para cada conversación en el menú de arriba. El marcado como «por defecto» se aplica a las conversaciones nuevas.</p>
             <div id="s-prompts"></div>
-            <button type="button" id="s-prompt-add" class="btn-ghost sm">+ Añadir instrucciones</button>
+            <button type="button" id="s-prompt-add" class="btn-ghost sm" data-i18n="t149">+ Añadir instrucciones</button>
           </fieldset>
 
           <fieldset>
-            <legend>Plantillas de mensajes</legend>
-            <p class="muted small">Textos reutilizables: escribe <code>/</code> en la zona de escritura, luego el principio del nombre y confirma con Enter.</p>
+            <legend data-i18n="t150">Plantillas de mensajes</legend>
+            <p class="muted small"><span data-i18n="t151">Textos reutilizables: escribe</span> <code>/</code> <span data-i18n="t152">en la zona de escritura, luego el principio del nombre y confirma con Enter.</span></p>
             <div id="s-templates"></div>
-            <button type="button" id="s-template-add" class="btn-ghost sm">+ Añadir una plantilla</button>
+            <button type="button" id="s-template-add" class="btn-ghost sm" data-i18n="t153">+ Añadir una plantilla</button>
           </fieldset>
 
           <fieldset>
-            <legend>Privacidad</legend>
-            <label class="check"><input id="s-private-only" type="checkbox" /> Mostrar solo los modelos privados (ejecutados por Venice, sin conservar las solicitudes)</label>
-            <p class="muted small">Los modelos «anonimizados» (◐) los proporcionan terceros (OpenAI, Anthropic, Google, xAI…): Venice les transmite tus solicitudes sin tu identidad, pero esos proveedores pueden conservarlas según sus propias reglas.</p>
-            <label class="check"><input id="s-venice-prompt" type="checkbox" /> Añadir el prompt de sistema de Venice a mis instrucciones</label>
+            <legend data-i18n="t154">Privacidad</legend>
+            <label class="check"><input id="s-private-only" type="checkbox" /> <span data-i18n="t155">Mostrar solo los modelos privados (ejecutados por Venice, sin conservar las solicitudes)</span></label>
+            <p class="muted small" data-i18n="t156">Los modelos «anonimizados» (◐) los proporcionan terceros (OpenAI, Anthropic, Google, xAI…): Venice les transmite tus solicitudes sin tu identidad, pero esos proveedores pueden conservarlas según sus propias reglas.</p>
+            <label class="check"><input id="s-venice-prompt" type="checkbox" /> <span data-i18n="t157">Añadir el prompt de sistema de Venice a mis instrucciones</span></label>
           </fieldset>
 
           <fieldset>
-            <legend>Apariencia</legend>
+            <legend data-i18n="t158">Apariencia</legend>
             <div class="grid2">
-              <label>Tema
+              <label><span data-i18n="t159">Tema</span>
                 <select id="s-theme">
-                  <option value="system">Sistema</option>
-                  <option value="light">Claro</option>
-                  <option value="dark">Oscuro</option>
+                  <option value="system" data-i18n="t160">Sistema</option>
+                  <option value="light" data-i18n="t161">Claro</option>
+                  <option value="dark" data-i18n="t162">Oscuro</option>
                 </select>
               </label>
-              <label>Color de acento
+              <label><span data-i18n="t163">Color de acento</span>
                 <span class="accent-row">
                   <input type="color" id="s-accent" value="#2bb5bf" />
-                  <button type="button" id="s-accent-reset" class="btn-ghost sm">Por defecto</button>
+                  <button type="button" id="s-accent-reset" class="btn-ghost sm" data-i18n="t164">Por defecto</button>
                 </span>
               </label>
             </div>
 
-            <label class="check ap-sub"><input type="checkbox" id="s-rgb-on" /> Luces RGB (brillo animado en el borde de la ventana)</label>
+            <label class="check ap-sub"><input type="checkbox" id="s-rgb-on" /> <span data-i18n="t165">Luces RGB (brillo animado en el borde de la ventana)</span></label>
             <div class="grid2" id="s-rgb-opts" hidden>
-              <label>Efecto
+              <label><span data-i18n="t166">Efecto</span>
                 <select id="s-rgb-mode">
-                  <option value="rainbow">Arcoíris animado</option>
-                  <option value="solid">Color fijo</option>
-                  <option value="breathe">Respiración</option>
+                  <option value="rainbow" data-i18n="t167">Arcoíris animado</option>
+                  <option value="solid" data-i18n="t168">Color fijo</option>
+                  <option value="breathe" data-i18n="t169">Respiración</option>
                 </select>
               </label>
-              <label>Color (fijo / respiración)
+              <label><span data-i18n="t170">Color (fijo / respiración)</span>
                 <input type="color" id="s-rgb-color" value="#2bb5bf" />
               </label>
-              <label>Velocidad <input type="range" id="s-rgb-speed" min="1" max="10" value="5" /></label>
-              <label>Intensidad del brillo <input type="range" id="s-rgb-glow" min="0" max="60" value="26" /></label>
+              <label><span data-i18n="t171">Velocidad</span> <input type="range" id="s-rgb-speed" min="1" max="10" value="5" /></label>
+              <label><span data-i18n="t172">Intensidad del brillo</span> <input type="range" id="s-rgb-glow" min="0" max="60" value="26" /></label>
             </div>
 
-            <label class="ap-sub">Fondo
+            <label class="ap-sub"><span data-i18n="t173">Fondo</span>
               <select id="s-bg-type">
-                <option value="none">Ninguno (color del tema)</option>
-                <option value="color">Color liso</option>
-                <option value="gradient">Gradiente animado</option>
-                <option value="image">Imagen</option>
-                <option value="video">Vídeo / GIF animado</option>
+                <option value="none" data-i18n="t174">Ninguno (color del tema)</option>
+                <option value="color" data-i18n="t175">Color liso</option>
+                <option value="gradient" data-i18n="t176">Gradiente animado</option>
+                <option value="image" data-i18n="t177">Imagen</option>
+                <option value="video" data-i18n="t178">Vídeo / GIF animado</option>
               </select>
             </label>
             <div id="s-bg-color-row" hidden><input type="color" id="s-bg-color" value="#1c1b19" /></div>
             <div id="s-bg-gallery" class="bg-gallery" hidden></div>
             <div id="s-bg-file-row" hidden>
               <div class="row">
-                <input id="s-bg-url" type="url" placeholder="Pega una URL (https://…) o sube un archivo" spellcheck="false" />
-                <button type="button" id="s-bg-upload" class="btn-ghost sm">Subir archivo…</button>
+                <input id="s-bg-url" type="url" data-i18n-placeholder="a8" placeholder="Pega una URL (https://…) o sube un archivo" spellcheck="false" />
+                <button type="button" id="s-bg-upload" class="btn-ghost sm" data-i18n="t179">Subir archivo…</button>
               </div>
               <p class="muted small" id="s-bg-file-name"></p>
             </div>
             <div class="grid2 ap-sub" id="s-bg-tune" hidden>
-              <label>Visibilidad del fondo <input type="range" id="s-bg-opacity" min="10" max="100" value="100" /></label>
-              <label>Difuminar la interfaz <input type="range" id="s-bg-blur" min="0" max="16" value="0" /></label>
+              <label><span data-i18n="t180">Visibilidad del fondo</span> <input type="range" id="s-bg-opacity" min="10" max="100" value="100" /></label>
+              <label><span data-i18n="t181">Difuminar la interfaz</span> <input type="range" id="s-bg-blur" min="0" max="16" value="0" /></label>
             </div>
-            <p class="muted small ap-sub">Los fondos que subas se guardan solo en este dispositivo (no se envían a ningún sitio).</p>
+            <p class="muted small ap-sub" data-i18n="t182">Los fondos que subas se guardan solo en este dispositivo (no se envían a ningún sitio).</p>
           </fieldset>
 
           <fieldset>
-            <legend>Interfaz</legend>
+            <legend data-i18n="t183">Interfaz</legend>
             <div class="grid2">
-              <label class="check"><input id="s-enter" type="checkbox" /> Enter para enviar (Mayús+Enter = salto de línea)</label>
-              <label>Atajo global (ventana + nueva conversación)
-                <input id="s-shortcut" spellcheck="false" placeholder="CommandOrControl+Shift+Space" />
+              <label class="check"><input id="s-enter" type="checkbox" /> <span data-i18n="t184">Enter para enviar (Mayús+Enter = salto de línea)</span></label>
+              <label><span data-i18n="t185">Atajo global (ventana + nueva conversación)</span>
+                <input id="s-shortcut" spellcheck="false" data-i18n-placeholder="a9" placeholder="CommandOrControl+Shift+Space" />
+              </label>
+              <label><span data-i18n="t445">Idioma de la interfaz</span>
+                <select id="s-lang">
+                  <option value="es" data-i18n="t446">Español</option>
+                  <option value="fr" data-i18n="t447">Francés</option>
+                </select>
               </label>
             </div>
-            <p class="muted small">Funciona incluso con la aplicación en segundo plano. Vacío = desactivado. En Wayland, el escritorio puede bloquear los atajos globales.</p>
+            <p class="muted small" data-i18n="t186">Funciona incluso con la aplicación en segundo plano. Vacío = desactivado. En Wayland, el escritorio puede bloquear los atajos globales.</p>
           </fieldset>
 
           <fieldset>
-            <legend>Cifrado de los datos</legend>
-            <label class="check"><input id="s-encrypt" type="checkbox" /> Cifrar las conversaciones, proyectos y la configuración MCP en este dispositivo</label>
+            <legend data-i18n="t187">Cifrado de los datos</legend>
+            <label class="check"><input id="s-encrypt" type="checkbox" /> <span data-i18n="t188">Cifrar las conversaciones, proyectos y la configuración MCP en este dispositivo</span></label>
             <p class="muted small" id="vault-status"></p>
-            <p class="muted small">XChaCha20-Poly1305, clave de 256 bits guardada en el llavero del sistema. Sin esa clave (reinstalación, ordenador nuevo, llavero reiniciado), los datos cifrados son ilegibles: guarda la clave de recuperación en tu gestor de contraseñas (KeePassXC, Bitwarden…).</p>
+            <p class="muted small" data-i18n="t189">XChaCha20-Poly1305, clave de 256 bits guardada en el llavero del sistema. Sin esa clave (reinstalación, ordenador nuevo, llavero reiniciado), los datos cifrados son ilegibles: guarda la clave de recuperación en tu gestor de contraseñas (KeePassXC, Bitwarden…).</p>
             <div class="row">
-              <button type="button" id="vault-show" class="btn-ghost sm">Mostrar la clave de recuperación</button>
-              <button type="button" id="vault-restore" class="btn-ghost sm">Restaurar una clave…</button>
+              <button type="button" id="vault-show" class="btn-ghost sm" data-i18n="t190">Mostrar la clave de recuperación</button>
+              <button type="button" id="vault-restore" class="btn-ghost sm" data-i18n="t191">Restaurar una clave…</button>
             </div>
             <div class="row" id="vault-key-row" hidden>
               <input id="vault-key" spellcheck="false" autocomplete="off" class="mono" />
-              <button type="button" id="vault-key-action" class="btn-primary sm">Copiar</button>
+              <button type="button" id="vault-key-action" class="btn-primary sm" data-i18n="t192">Copiar</button>
             </div>
           </fieldset>
 
           <fieldset>
-            <legend>Copia de seguridad cifrada</legend>
-            <p class="muted small">Todas las conversaciones, proyectos, medios generados y ajustes en un solo archivo <code>.vdbk</code>, cifrado con una frase de contraseña (Argon2id + XChaCha20-Poly1305): para cambiar de ordenador o guardar una copia sin conexión. La clave API nunca se incluye.</p>
-            <label>Frase de contraseña (12 caracteres mínimo)
+            <legend data-i18n="t193">Copia de seguridad cifrada</legend>
+            <p class="muted small"><span data-i18n="t194">Todas las conversaciones, proyectos, medios generados y ajustes en un solo archivo</span> <code data-i18n="t195">.vdbk</code><span data-i18n="t196">, cifrado con una frase de contraseña (Argon2id + XChaCha20-Poly1305): para cambiar de ordenador o guardar una copia sin conexión. La clave API nunca se incluye.</span></p>
+            <label><span data-i18n="t197">Frase de contraseña (12 caracteres mínimo)</span>
               <input id="backup-pass" type="password" autocomplete="new-password" spellcheck="false" />
             </label>
-            <label class="check"><input id="backup-settings" type="checkbox" /> Al importar, reemplazar también los ajustes, servidores SSH, MCP y carpetas autorizadas</label>
+            <label class="check"><input id="backup-settings" type="checkbox" /> <span data-i18n="t198">Al importar, reemplazar también los ajustes, servidores SSH, MCP y carpetas autorizadas</span></label>
             <div class="row">
-              <button type="button" id="backup-export" class="btn-ghost sm">Exportar…</button>
-              <button type="button" id="backup-import" class="btn-ghost sm">Importar…</button>
+              <button type="button" id="backup-export" class="btn-ghost sm" data-i18n="t199">Exportar…</button>
+              <button type="button" id="backup-import" class="btn-ghost sm" data-i18n="t200">Importar…</button>
             </div>
           </fieldset>
 
           <fieldset>
-            <legend>Actualizaciones</legend>
-            <label class="check"><input id="s-updates" type="checkbox" /> Comprobar al iniciar si hay una nueva versión publicada en GitHub</label>
+            <legend data-i18n="t201">Actualizaciones</legend>
+            <label class="check"><input id="s-updates" type="checkbox" /> <span data-i18n="t202">Comprobar al iniciar si hay una nueva versión publicada en GitHub</span></label>
             <div class="row">
               <span class="muted small" id="update-status"></span>
-              <button type="button" id="check-update" class="btn-ghost sm">Comprobar ahora</button>
+              <button type="button" id="check-update" class="btn-ghost sm" data-i18n="t203">Comprobar ahora</button>
             </div>
-            <p class="muted small">Única petición: <code>api.github.com/repos/r0mish/Venice-Desktop/releases/latest</code>, sin identificador.</p>
+            <p class="muted small"><span data-i18n="t204">Única petición:</span> <code data-i18n="t205">api.github.com/repos/r0mish/Venice-Desktop/releases/latest</code><span data-i18n="t206">, sin identificador.</span></p>
           </fieldset>
 
           <fieldset>
-            <legend>Avanzado</legend>
-            <label>URL de la API
-              <input id="s-base" type="url" placeholder="https://api.venice.ai/api/v1" spellcheck="false" />
+            <legend data-i18n="t207">Avanzado</legend>
+            <label><span data-i18n="t208">URL de la API</span>
+              <input id="s-base" type="url" data-i18n-placeholder="a10" placeholder="https://api.venice.ai/api/v1" spellcheck="false" />
             </label>
-            <p class="muted small">Compatible con un servidor autoalojado que exponga la API de OpenAI (vLLM, Ollama, llama.cpp…), p. ej. <code>http://localhost:11434/v1</code>. HTTP permitido solo en localhost. Imágenes, voz y búsqueda integrada requieren la API de Venice.</p>
-            <p class="muted small">Datos locales: <code id="data-dir"></code></p>
+            <p class="muted small"><span data-i18n="t209">Compatible con un servidor autoalojado que exponga la API de OpenAI (vLLM, Ollama, llama.cpp…), p. ej.</span> <code data-i18n="t210">http://localhost:11434/v1</code><span data-i18n="t211">. HTTP permitido solo en localhost. Imágenes, voz y búsqueda integrada requieren la API de Venice.</span></p>
+            <p class="muted small"><span data-i18n="t212">Datos locales:</span> <code id="data-dir"></code></p>
           </fieldset>
         </div>
 
         <div class="tab" data-tab="tools" hidden>
           <fieldset>
-            <legend>Búsqueda web</legend>
-            <label>Proveedor
+            <legend data-i18n="t213">Búsqueda web</legend>
+            <label><span data-i18n="t214">Proveedor</span>
               <select id="s-web-provider">
-                <option value="venice">Venice: búsqueda integrada en la API, fuentes citadas</option>
-                <option value="brave">Brave vía Venice: herramienta de búsqueda, sin conservación (ZDR)</option>
-                <option value="google">Google vía Venice: herramienta de búsqueda, solicitudes anonimizadas</option>
-                <option value="searxng">SearXNG: instancia autoalojada</option>
+                <option value="venice" data-i18n="t215">Venice: búsqueda integrada en la API, fuentes citadas</option>
+                <option value="brave" data-i18n="t216">Brave vía Venice: herramienta de búsqueda, sin conservación (ZDR)</option>
+                <option value="google" data-i18n="t217">Google vía Venice: herramienta de búsqueda, solicitudes anonimizadas</option>
+                <option value="searxng" data-i18n="t218">SearXNG: instancia autoalojada</option>
               </select>
             </label>
-            <label id="s-web-mode-wrap">Activación
+            <label id="s-web-mode-wrap"><span data-i18n="t219">Activación</span>
               <select id="s-web-mode">
-                <option value="auto">Automático: el modelo busca cuando es útil</option>
-                <option value="on">En cada mensaje</option>
+                <option value="auto" data-i18n="t220">Automático: el modelo busca cuando es útil</option>
+                <option value="on" data-i18n="t221">En cada mensaje</option>
               </select>
             </label>
-            <label id="s-searx-wrap">URL de la instancia SearXNG
-              <input id="s-searx" type="url" placeholder="https://searx.example.org" spellcheck="false" />
+            <label id="s-searx-wrap"><span data-i18n="t222">URL de la instancia SearXNG</span>
+              <input id="s-searx" type="url" data-i18n-placeholder="a11" placeholder="https://searx.example.org" spellcheck="false" />
             </label>
-            <p class="muted small">Con Brave, Google o SearXNG, el modelo formula él mismo sus consultas (herramienta <code>web_search</code>) y puede lanzar varias. SearXNG: activa el formato JSON (<code>search.formats: [html, json]</code> en settings.yml). Las páginas leídas por <code>fetch_url</code> se descargan desde tu máquina; las direcciones de la red local están bloqueadas.</p>
-            <label class="check"><input id="s-web-default" type="checkbox" /> Activar la búsqueda web por defecto</label>
+            <p class="muted small"><span data-i18n="t223">Con Brave, Google o SearXNG, el modelo formula él mismo sus consultas (herramienta</span> <code data-i18n="t224">web_search</code><span data-i18n="t225">) y puede lanzar varias. SearXNG: activa el formato JSON (</span><code data-i18n="t226">search.formats: [html, json]</code> <span data-i18n="t227">en settings.yml). Las páginas leídas por</span> <code data-i18n="t228">fetch_url</code> <span data-i18n="t229">se descargan desde tu máquina; las direcciones de la red local están bloqueadas.</span></p>
+            <label class="check"><input id="s-web-default" type="checkbox" /> <span data-i18n="t230">Activar la búsqueda web por defecto</span></label>
           </fieldset>
           <fieldset>
-            <legend>Archivos de los proyectos</legend>
-            <label class="check"><input id="s-semantic" type="checkbox" /> Búsqueda semántica en los archivos de referencia grandes (además de la búsqueda por palabras clave)</label>
-            <label>Modelo de embeddings
-              <input id="s-embedding-model" spellcheck="false" placeholder="text-embedding-bge-m3" />
+            <legend data-i18n="t231">Archivos de los proyectos</legend>
+            <label class="check"><input id="s-semantic" type="checkbox" /> <span data-i18n="t232">Búsqueda semántica en los archivos de referencia grandes (además de la búsqueda por palabras clave)</span></label>
+            <label><span data-i18n="t233">Modelo de embeddings</span>
+              <input id="s-embedding-model" spellcheck="false" data-i18n-placeholder="a12" placeholder="text-embedding-bge-m3" />
             </label>
-            <p class="muted small">Encuentra los pasajes que responden a la pregunta aunque no compartan palabras. Los fragmentos de los archivos se envían una vez a la API de embeddings de Venice (sin conservación), y luego el índice se guarda cifrado en este dispositivo; solo se reenvían los fragmentos modificados. Desactivado: todo queda local (BM25).</p>
+            <p class="muted small" data-i18n="t234">Encuentra los pasajes que responden a la pregunta aunque no compartan palabras. Los fragmentos de los archivos se envían una vez a la API de embeddings de Venice (sin conservación), y luego el índice se guarda cifrado en este dispositivo; solo se reenvían los fragmentos modificados. Desactivado: todo queda local (BM25).</p>
           </fieldset>
           <fieldset>
-            <legend>Generación de imágenes</legend>
+            <legend data-i18n="t235">Generación de imágenes</legend>
             <div class="grid2">
-              <label>Modelo <select id="s-image-model"></select></label>
-              <label>Formato por defecto
+              <label><span data-i18n="t236">Modelo</span> <select id="s-image-model"></select></label>
+              <label><span data-i18n="t237">Formato por defecto</span>
                 <select id="s-image-aspect">
-                  <option value="1:1">1:1 (cuadrado)</option>
-                  <option value="3:2">3:2 (horizontal)</option>
-                  <option value="2:3">2:3 (vertical)</option>
+                  <option value="1:1" data-i18n="t238">1:1 (cuadrado)</option>
+                  <option value="3:2" data-i18n="t239">3:2 (horizontal)</option>
+                  <option value="2:3" data-i18n="t240">2:3 (vertical)</option>
                   <option value="4:3">4:3</option>
                   <option value="3:4">3:4</option>
-                  <option value="16:9">16:9 (panorámico)</option>
-                  <option value="9:16">9:16 (vertical)</option>
+                  <option value="16:9" data-i18n="t241">16:9 (panorámico)</option>
+                  <option value="9:16" data-i18n="t242">9:16 (vertical)</option>
                 </select>
               </label>
             </div>
-            <label>Elementos a evitar (prompt negativo, opcional)
-              <input id="s-image-negative" placeholder="P. ej.: texto, marca de agua, desenfoque" spellcheck="false" />
+            <label><span data-i18n="t243">Elementos a evitar (prompt negativo, opcional)</span>
+              <input id="s-image-negative" data-i18n-placeholder="a13" placeholder="P. ej.: texto, marca de agua, desenfoque" spellcheck="false" />
             </label>
             <div class="grid2">
-              <label>Modelo de retoque («Editar…» en el visor) <select id="s-image-edit-model"></select></label>
-              <label>Imágenes por generación
+              <label><span data-i18n="t244">Modelo de retoque («Editar…» en el visor)</span> <select id="s-image-edit-model"></select></label>
+              <label><span data-i18n="t245">Imágenes por generación</span>
                 <select id="s-image-variants">
                   <option value="1">1</option>
                   <option value="2">2</option>
@@ -437,211 +443,211 @@
                 </select>
               </label>
             </div>
-            <label class="check"><input id="s-image-safe" type="checkbox" /> Modo seguro: difuminar las imágenes para adultos</label>
-            <label class="check"><input id="s-image-watermark" type="checkbox" /> Ocultar la marca de agua de Venice</label>
-            <p class="muted small">Botón «Imagen» de la zona de escritura (pestaña Chat). Las imágenes se guardan en la conversación, en este dispositivo (cifradas si el cifrado está activo).</p>
+            <label class="check"><input id="s-image-safe" type="checkbox" /> <span data-i18n="t246">Modo seguro: difuminar las imágenes para adultos</span></label>
+            <label class="check"><input id="s-image-watermark" type="checkbox" /> <span data-i18n="t247">Ocultar la marca de agua de Venice</span></label>
+            <p class="muted small" data-i18n="t248">Botón «Imagen» de la zona de escritura (pestaña Chat). Las imágenes se guardan en la conversación, en este dispositivo (cifradas si el cifrado está activo).</p>
           </fieldset>
           <fieldset>
-            <legend>Vídeo y música</legend>
+            <legend data-i18n="t249">Vídeo y música</legend>
             <div class="grid2">
-              <label>Modelo de vídeo <select id="s-video-model"></select></label>
-              <label>Modelo de música y sonidos <select id="s-music-model"></select></label>
+              <label><span data-i18n="t250">Modelo de vídeo</span> <select id="s-video-model"></select></label>
+              <label><span data-i18n="t251">Modelo de música y sonidos</span> <select id="s-music-model"></select></label>
             </div>
-            <p class="muted small">Botones «Vídeo» y «Música» de la zona de escritura. El precio estimado se muestra antes de generar; el resultado se elimina de los servidores de Venice en cuanto se recibe, y luego se guarda en este dispositivo (cifrado si el cifrado está activo).</p>
+            <p class="muted small" data-i18n="t252">Botones «Vídeo» y «Música» de la zona de escritura. El precio estimado se muestra antes de generar; el resultado se elimina de los servidores de Venice en cuanto se recibe, y luego se guarda en este dispositivo (cifrado si el cifrado está activo).</p>
           </fieldset>
           <fieldset>
-            <legend>Dictado por voz</legend>
+            <legend data-i18n="t253">Dictado por voz</legend>
             <div class="grid2">
-              <label>Modelo de transcripción
-                <input id="s-stt-model" list="stt-models" placeholder="nvidia/parakeet-tdt-0.6b-v3" spellcheck="false" />
+              <label><span data-i18n="t254">Modelo de transcripción</span>
+                <input id="s-stt-model" list="stt-models" data-i18n-placeholder="a14" placeholder="nvidia/parakeet-tdt-0.6b-v3" spellcheck="false" />
                 <datalist id="stt-models">
-                  <option value="nvidia/parakeet-tdt-0.6b-v3">Parakeet v3 (rápido, 25 lenguas europeas)</option>
-                  <option value="openai/whisper-large-v3">Whisper large v3 (idioma y vocabulario configurables)</option>
-                  <option value="fal-ai/wizper">Wizper</option>
-                  <option value="elevenlabs/scribe-v2">ElevenLabs Scribe v2</option>
+                  <option value="nvidia/parakeet-tdt-0.6b-v3" data-i18n="t255">Parakeet v3 (rápido, 25 lenguas europeas)</option>
+                  <option value="openai/whisper-large-v3" data-i18n="t256">Whisper large v3 (idioma y vocabulario configurables)</option>
+                  <option value="fal-ai/wizper" data-i18n="t257">Wizper</option>
+                  <option value="elevenlabs/scribe-v2" data-i18n="t258">ElevenLabs Scribe v2</option>
                 </datalist>
               </label>
-              <label>Idioma
+              <label><span data-i18n="t259">Idioma</span>
                 <select id="s-stt-lang">
-                  <option value="">Detección automática</option>
-                  <option value="fr">Francés</option>
-                  <option value="en">Inglés</option>
-                  <option value="de">Alemán</option>
-                  <option value="es">Español</option>
-                  <option value="it">Italiano</option>
-                  <option value="pt">Portugués</option>
-                  <option value="nl">Neerlandés</option>
+                  <option value="" data-i18n="t260">Detección automática</option>
+                  <option value="fr" data-i18n="t261">Francés</option>
+                  <option value="en" data-i18n="t262">Inglés</option>
+                  <option value="de" data-i18n="t263">Alemán</option>
+                  <option value="es" data-i18n="t264">Español</option>
+                  <option value="it" data-i18n="t265">Italiano</option>
+                  <option value="pt" data-i18n="t266">Portugués</option>
+                  <option value="nl" data-i18n="t267">Neerlandés</option>
                 </select>
               </label>
             </div>
-            <label>Vocabulario a reconocer (Whisper o servidor personalizado)
-              <textarea id="s-stt-vocab" rows="2" placeholder="P. ej.: Proxmox, fail2ban, ZFS, Nextcloud" spellcheck="false"></textarea>
+            <label><span data-i18n="t268">Vocabulario a reconocer (Whisper o servidor personalizado)</span>
+              <textarea id="s-stt-vocab" rows="2" data-i18n-placeholder="a15" placeholder="P. ej.: Proxmox, fail2ban, ZFS, Nextcloud" spellcheck="false"></textarea>
             </label>
-            <label class="check"><input id="s-stt-timestamps" type="checkbox" /> Marcar con tiempo las transcripciones de archivos de audio y vídeo adjuntos ([mm:ss])</label>
-            <label>Servidor de transcripción (opcional)
-              <input id="s-stt-url" type="url" placeholder="vacío = API de Venice; p. ej. http://localhost:8000/v1" spellcheck="false" />
+            <label class="check"><input id="s-stt-timestamps" type="checkbox" /> <span data-i18n="t269">Marcar con tiempo las transcripciones de archivos de audio y vídeo adjuntos ([mm:ss])</span></label>
+            <label><span data-i18n="t270">Servidor de transcripción (opcional)</span>
+              <input id="s-stt-url" type="url" data-i18n-placeholder="a16" placeholder="vacío = API de Venice; p. ej. http://localhost:8000/v1" spellcheck="false" />
             </label>
-            <p class="muted small">El sonido se capta solo en memoria (nunca se escribe en el disco) y se envía para transcripción a la API de Venice, o a tu servidor compatible <code>/v1/audio/transcriptions</code> (Speaches/faster-whisper, whisper.cpp, vLLM…). La clave de Venice nunca se transmite a un servidor personalizado.</p>
+            <p class="muted small"><span data-i18n="t271">El sonido se capta solo en memoria (nunca se escribe en el disco) y se envía para transcripción a la API de Venice, o a tu servidor compatible</span> <code data-i18n="t272">/v1/audio/transcriptions</code> <span data-i18n="t273">(Speaches/faster-whisper, whisper.cpp, vLLM…). La clave de Venice nunca se transmite a un servidor personalizado.</span></p>
           </fieldset>
           <fieldset>
-            <legend>Lectura en voz alta</legend>
+            <legend data-i18n="t274">Lectura en voz alta</legend>
             <div class="grid2">
-              <label>Modelo
-                <input id="s-tts-model" list="tts-models" placeholder="tts-kokoro" spellcheck="false" />
+              <label><span data-i18n="t275">Modelo</span>
+                <input id="s-tts-model" list="tts-models" data-i18n-placeholder="a17" placeholder="tts-kokoro" spellcheck="false" />
                 <datalist id="tts-models">
-                  <option value="tts-kokoro">Kokoro (open source)</option>
-                  <option value="tts-qwen3-1-7b">Qwen 3 TTS 1.7B</option>
-                  <option value="tts-orpheus">Orpheus</option>
-                  <option value="tts-chatterbox-hd">Chatterbox HD</option>
-                  <option value="tts-elevenlabs-turbo-v2-5">ElevenLabs Turbo v2.5</option>
+                  <option value="tts-kokoro" data-i18n="t276">Kokoro (open source)</option>
+                  <option value="tts-qwen3-1-7b" data-i18n="t277">Qwen 3 TTS 1.7B</option>
+                  <option value="tts-orpheus" data-i18n="t278">Orpheus</option>
+                  <option value="tts-chatterbox-hd" data-i18n="t279">Chatterbox HD</option>
+                  <option value="tts-elevenlabs-turbo-v2-5" data-i18n="t280">ElevenLabs Turbo v2.5</option>
                 </datalist>
               </label>
-              <label>Voz
-                <input id="s-tts-voice" list="tts-voices" placeholder="ff_siwis" spellcheck="false" />
+              <label><span data-i18n="t281">Voz</span>
+                <input id="s-tts-voice" list="tts-voices" data-i18n-placeholder="a18" placeholder="ff_siwis" spellcheck="false" />
                 <datalist id="tts-voices">
-                  <option value="ff_siwis">Kokoro: francesa</option>
-                  <option value="af_sky">Kokoro: inglesa (EE. UU.)</option>
-                  <option value="am_adam">Kokoro: inglés (EE. UU.), masculina</option>
-                  <option value="bf_emma">Kokoro: inglesa (RU)</option>
+                  <option value="ff_siwis" data-i18n="t282">Kokoro: francesa</option>
+                  <option value="af_sky" data-i18n="t283">Kokoro: inglesa (EE. UU.)</option>
+                  <option value="am_adam" data-i18n="t284">Kokoro: inglés (EE. UU.), masculina</option>
+                  <option value="bf_emma" data-i18n="t285">Kokoro: inglesa (RU)</option>
                 </datalist>
               </label>
             </div>
-            <label>Velocidad <input id="s-tts-speed" type="number" min="0.5" max="2" step="0.1" /></label>
+            <label><span data-i18n="t286">Velocidad</span> <input id="s-tts-speed" type="number" min="0.5" max="2" step="0.1" /></label>
             <div class="row">
-              <input id="s-clone-name" placeholder="Nombre de la voz a clonar" spellcheck="false" />
-              <button type="button" class="btn-ghost sm" id="s-clone-voice">Elegir la muestra…</button>
+              <input id="s-clone-name" data-i18n-placeholder="a19" placeholder="Nombre de la voz a clonar" spellcheck="false" />
+              <button type="button" class="btn-ghost sm" id="s-clone-voice" data-i18n="t287">Elegir la muestra…</button>
               <span class="muted small" id="s-clone-status"></span>
             </div>
             <div id="s-cloned-voices"></div>
             <input type="file" id="s-clone-file" accept="audio/*,.mp3,.wav,.flac,.m4a" hidden />
-            <p class="muted small">Clonación: una muestra de 10 a 30 s de una voz clara, <strong>con el consentimiento de la persona</strong>. La muestra se envía a Venice y a su proveedor (Resemble AI).</p>
-            <p class="muted small">Botón de altavoz bajo cada respuesta. Las voces dependen del modelo. El audio se reproduce en memoria, nunca se guarda.</p>
+            <p class="muted small"><span data-i18n="t288">Clonación: una muestra de 10 a 30 s de una voz clara,</span> <strong data-i18n="t289">con el consentimiento de la persona</strong><span data-i18n="t290">. La muestra se envía a Venice y a su proveedor (Resemble AI).</span></p>
+            <p class="muted small" data-i18n="t291">Botón de altavoz bajo cada respuesta. Las voces dependen del modelo. El audio se reproduce en memoria, nunca se guarda.</p>
           </fieldset>
           <fieldset>
-            <legend>Documentos PDF</legend>
-            <p class="muted small">El texto de los PDF se extrae localmente, no se envía nada para la conversión. Para un PDF escaneado (sin texto), pásalo antes por un OCR local como <code>ocrmypdf</code>, o adjunta capturas a un modelo «vision».</p>
+            <legend data-i18n="t292">Documentos PDF</legend>
+            <p class="muted small"><span data-i18n="t293">El texto de los PDF se extrae localmente, no se envía nada para la conversión. Para un PDF escaneado (sin texto), pásalo antes por un OCR local como</span> <code data-i18n="t294">ocrmypdf</code><span data-i18n="t295">, o adjunta capturas a un modelo «vision».</span></p>
           </fieldset>
         </div>
 
         <div class="tab" data-tab="mcp" hidden>
           <fieldset>
-            <legend>Servidores MCP</legend>
-            <p class="muted small">Mismo formato que Claude Desktop. Servidores locales (<code>command</code>) o remotos (<code>url</code> + <code>headers</code>). Protocolo MCP 2026-07-28, con repliegue automático para los servidores más antiguos.</p>
+            <legend data-i18n="t296">Servidores MCP</legend>
+            <p class="muted small"><span data-i18n="t297">Mismo formato que Claude Desktop. Servidores locales (</span><code data-i18n="t298">command</code><span data-i18n="t299">) o remotos (</span><code data-i18n="t300">url</code> + <code data-i18n="t301">headers</code><span data-i18n="t302">). Protocolo MCP 2026-07-28, con repliegue automático para los servidores más antiguos.</span></p>
             <textarea id="s-mcp" rows="10" spellcheck="false" class="mono"></textarea>
             <div class="row end">
-              <button type="button" id="mcp-example" class="btn-ghost sm">Insertar un ejemplo</button>
-              <button type="button" id="mcp-apply" class="btn-primary sm">Aplicar y reiniciar</button>
+              <button type="button" id="mcp-example" class="btn-ghost sm" data-i18n="t303">Insertar un ejemplo</button>
+              <button type="button" id="mcp-apply" class="btn-primary sm" data-i18n="t304">Aplicar y reiniciar</button>
             </div>
             <div id="mcp-status"></div>
           </fieldset>
           <fieldset>
-            <legend>Herramientas siempre permitidas</legend>
+            <legend data-i18n="t305">Herramientas siempre permitidas</legend>
             <div id="mcp-allowed"></div>
           </fieldset>
         </div>
 
         <div class="tab" data-tab="code" hidden>
           <fieldset>
-            <legend>Agente de código</legend>
-            <label>Modelo por defecto (Código) <select id="s-code-model"></select></label>
-            <label>Modo de las sesiones nuevas
+            <legend data-i18n="t306">Agente de código</legend>
+            <label><span data-i18n="t307">Modelo por defecto (Código)</span> <select id="s-code-model"></select></label>
+            <label><span data-i18n="t308">Modo de las sesiones nuevas</span>
               <select id="s-permission">
-                <option value="auto">Autónomo: modificaciones y comandos sin confirmación</option>
-                <option value="acceptEdits">Ediciones auto: los comandos requieren aprobación</option>
-                <option value="ask">Preguntar todo</option>
+                <option value="auto" data-i18n="t309">Autónomo: modificaciones y comandos sin confirmación</option>
+                <option value="acceptEdits" data-i18n="t310">Ediciones auto: los comandos requieren aprobación</option>
+                <option value="ask" data-i18n="t311">Preguntar todo</option>
               </select>
             </label>
-            <label>Tiempo máximo de un comando (segundos)
+            <label><span data-i18n="t312">Tiempo máximo de un comando (segundos)</span>
               <input id="s-timeout" type="number" min="5" max="3600" step="5" />
             </label>
             <div class="grid2">
-              <label>Pasos máx. por tarea
+              <label><span data-i18n="t313">Pasos máx. por tarea</span>
                 <input id="s-max-steps" type="number" min="5" max="1000" step="5" />
               </label>
-              <label>Compactación automática del contexto (%)
-                <input id="s-compact" type="number" min="0" max="95" step="5" title="0 = nunca" />
+              <label><span data-i18n="t314">Compactación automática del contexto (%)</span>
+                <input id="s-compact" type="number" min="0" max="95" step="5" data-i18n-title="a80" title="0 = nunca" />
               </label>
             </div>
-            <label id="s-shell-wrap">Shell para los comandos (Windows)
+            <label id="s-shell-wrap"><span data-i18n="t315">Shell para los comandos (Windows)</span>
               <select id="s-shell">
-                <option value="auto">Automático: Git Bash, si no PowerShell 7, si no PowerShell 5.1</option>
-                <option value="bash">Git Bash</option>
-                <option value="pwsh">PowerShell 7 (pwsh)</option>
-                <option value="powershell">Windows PowerShell 5.1</option>
+                <option value="auto" data-i18n="t316">Automático: Git Bash, si no PowerShell 7, si no PowerShell 5.1</option>
+                <option value="bash" data-i18n="t317">Git Bash</option>
+                <option value="pwsh" data-i18n="t318">PowerShell 7 (pwsh)</option>
+                <option value="powershell" data-i18n="t319">Windows PowerShell 5.1</option>
               </select>
             </label>
             <p class="muted small" id="s-shell-info"></p>
-            <label class="check"><input id="s-auto-continue" type="checkbox" /> Reiniciar el agente si se detiene anunciando una acción sin ejecutarla (2 veces máx. por tarea)</label>
-            <p class="muted small">El agente solo puede leer y escribir en la carpeta de proyecto elegida. Los comandos se ejecutan con tus permisos: en modo «Preguntar todo» o «Ediciones auto», cada uno debe aprobarse; en modo Autónomo, ninguno. El modo se puede cambiar en cualquier momento para la sesión en curso (menú de arriba).</p>
+            <label class="check"><input id="s-auto-continue" type="checkbox" /> <span data-i18n="t320">Reiniciar el agente si se detiene anunciando una acción sin ejecutarla (2 veces máx. por tarea)</span></label>
+            <p class="muted small" data-i18n="t321">El agente solo puede leer y escribir en la carpeta de proyecto elegida. Los comandos se ejecutan con tus permisos: en modo «Preguntar todo» o «Ediciones auto», cada uno debe aprobarse; en modo Autónomo, ninguno. El modo se puede cambiar en cualquier momento para la sesión en curso (menú de arriba).</p>
           </fieldset>
           <fieldset>
-            <legend>Carpetas de proyecto autorizadas</legend>
+            <legend data-i18n="t322">Carpetas de proyecto autorizadas</legend>
             <div id="ws-list"></div>
           </fieldset>
         </div>
 
         <div class="tab" data-tab="usage" hidden>
           <fieldset>
-            <legend>Consumo</legend>
+            <legend data-i18n="t323">Consumo</legend>
             <div class="row">
               <select id="usage-period">
-                <option value="1">Hoy</option>
-                <option value="7">Últimos 7 días</option>
-                <option value="30" selected>Últimos 30 días</option>
-                <option value="0">Desde el principio</option>
+                <option value="1" data-i18n="t324">Hoy</option>
+                <option value="7" data-i18n="t325">Últimos 7 días</option>
+                <option value="30" selected data-i18n="t326">Últimos 30 días</option>
+                <option value="0" data-i18n="t327">Desde el principio</option>
               </select>
               <span class="muted small" id="usage-total"></span>
             </div>
             <div id="usage-table"></div>
-            <p class="muted small">Tokens exactos devueltos por la API; costes <strong>estimados</strong> según las tarifas publicadas en la lista de modelos de Venice (o tus tarifas personalizadas). Tu factura es la que vale: <a href="https://venice.ai/settings/api" data-external>venice.ai</a>.</p>
+            <p class="muted small"><span data-i18n="t328">Tokens exactos devueltos por la API; costes</span> <strong data-i18n="t329">estimados</strong> <span data-i18n="t330">según las tarifas publicadas en la lista de modelos de Venice (o tus tarifas personalizadas). Tu factura es la que vale:</span> <a href="https://venice.ai/settings/api" data-external data-i18n="t331">venice.ai</a>.</p>
           </fieldset>
           <fieldset>
-            <legend>Plan de Venice</legend>
+            <legend data-i18n="t332">Plan de Venice</legend>
             <div id="plan-panel"></div>
             <div class="row">
               <span class="muted small" id="plan-status"></span>
-              <button type="button" id="plan-refresh" class="btn-ghost sm">Actualizar</button>
+              <button type="button" id="plan-refresh" class="btn-ghost sm" data-i18n="t333">Actualizar</button>
             </div>
             <div class="grid2">
-              <label>Alerta si el saldo baja de ($)
-                <input id="s-balance-alert" type="number" min="0" step="0.5" placeholder="sin alerta" />
+              <label><span data-i18n="t334">Alerta si el saldo baja de ($)</span>
+                <input id="s-balance-alert" type="number" min="0" step="0.5" data-i18n-placeholder="a20" placeholder="sin alerta" />
               </label>
-              <label>Presupuesto mensual estimado ($)
-                <input id="s-budget" type="number" min="0" step="1" placeholder="sin presupuesto" />
+              <label><span data-i18n="t335">Presupuesto mensual estimado ($)</span>
+                <input id="s-budget" type="number" min="0" step="1" data-i18n-placeholder="a21" placeholder="sin presupuesto" />
               </label>
             </div>
-            <p class="muted small">El plan se consulta como mucho cada 10 minutos tras tus mensajes (una petición a Venice, nada más); la alerta cubre el saldo USD más los créditos del plan. El presupuesto compara los costes estimados del mes en curso (alerta al 80 % y al 100 %).</p>
+            <p class="muted small" data-i18n="t336">El plan se consulta como mucho cada 10 minutos tras tus mensajes (una petición a Venice, nada más); la alerta cubre el saldo USD más los créditos del plan. El presupuesto compara los costes estimados del mes en curso (alerta al 80 % y al 100 %).</p>
             <details class="admin-key">
-              <summary>Clave ADMIN (opcional): porcentaje DIEM, créditos recibidos, factura</summary>
+              <summary data-i18n="t337">Clave ADMIN (opcional): porcentaje DIEM, créditos recibidos, factura</summary>
               <p class="muted small" id="admin-key-status"></p>
               <div class="row">
-                <input id="admin-key" type="password" placeholder="VENICE_ADMIN_KEY_…" autocomplete="off" spellcheck="false" />
-                <button type="button" id="admin-key-save" class="btn-ghost sm">Guardar</button>
-                <button type="button" id="admin-key-delete" class="btn-ghost sm danger">Eliminar</button>
+                <input id="admin-key" type="password" data-i18n-placeholder="a22" placeholder="VENICE_ADMIN_KEY_…" autocomplete="off" spellcheck="false" />
+                <button type="button" id="admin-key-save" class="btn-ghost sm" data-i18n="t338">Guardar</button>
+                <button type="button" id="admin-key-delete" class="btn-ghost sm danger" data-i18n="t339">Eliminar</button>
               </div>
-              <p class="muted small">Venice reserva los endpoints de facturación (<code>/billing</code>) a las claves ADMIN. Una clave así también puede gestionar tus claves API: la aplicación solo la usa en lectura, para esos tres endpoints, y la guarda en el llavero del sistema. Sin ella, los saldos se siguen mostrando.</p>
+              <p class="muted small"><span data-i18n="t340">Venice reserva los endpoints de facturación (</span><code data-i18n="t341">/billing</code><span data-i18n="t342">) a las claves ADMIN. Una clave así también puede gestionar tus claves API: la aplicación solo la usa en lectura, para esos tres endpoints, y la guarda en el llavero del sistema. Sin ella, los saldos se siguen mostrando.</span></p>
             </details>
           </fieldset>
           <fieldset>
-            <legend>Factura de Venice</legend>
+            <legend data-i18n="t343">Factura de Venice</legend>
             <select id="analytics-period">
-              <option value="7d">Últimos 7 días</option>
-              <option value="30d" selected>Últimos 30 días</option>
-              <option value="90d">Últimos 90 días</option>
+              <option value="7d" data-i18n="t344">Últimos 7 días</option>
+              <option value="30d" selected data-i18n="t345">Últimos 30 días</option>
+              <option value="90d" data-i18n="t346">Últimos 90 días</option>
             </select>
             <div id="analytics"></div>
           </fieldset>
           <fieldset>
-            <legend>Tarifas personalizadas ($ por millón de tokens, opcional)</legend>
-            <p class="muted small">Útil para un servidor autoalojado o para corregir una tarifa. Una línea por prefijo de modelo: <code>prefijo = entrada / salida</code>. Gana el prefijo más largo.</p>
-            <textarea id="s-prices" rows="4" spellcheck="false" class="mono" placeholder="mon-modele-local = 0 / 0"></textarea>
+            <legend data-i18n="t347">Tarifas personalizadas ($ por millón de tokens, opcional)</legend>
+            <p class="muted small"><span data-i18n="t348">Útil para un servidor autoalojado o para corregir una tarifa. Una línea por prefijo de modelo:</span> <code data-i18n="t349">prefijo = entrada / salida</code><span data-i18n="t350">. Gana el prefijo más largo.</span></p>
+            <textarea id="s-prices" rows="4" spellcheck="false" class="mono" data-i18n-placeholder="a23" placeholder="mon-modele-local = 0 / 0"></textarea>
           </fieldset>
         </div>
 
         <p id="settings-error" class="error" hidden></p>
         <div class="dialog-actions">
-          <button type="button" id="settings-cancel" class="btn-ghost">Cancelar</button>
-          <button type="submit" id="settings-save" class="btn-primary">Guardar</button>
+          <button type="button" id="settings-cancel" class="btn-ghost" data-i18n="t351">Cancelar</button>
+          <button type="submit" id="settings-save" class="btn-primary" data-i18n="t352">Guardar</button>
         </div>
       </form>
     </dialog>
@@ -649,49 +655,49 @@
     <dialog id="ssh-dialog">
       <div class="ssh-layout">
         <aside class="ssh-hosts">
-          <div class="group">Servidores SSH</div>
+          <div class="group" data-i18n="t353">Servidores SSH</div>
           <div id="ssh-host-list"></div>
-          <button type="button" class="btn-ghost sm" id="ssh-new">+ Nuevo servidor</button>
+          <button type="button" class="btn-ghost sm" id="ssh-new" data-i18n="t354">+ Nuevo servidor</button>
         </aside>
         <section class="ssh-main">
           <div class="settings-head">
-            <h2 id="ssh-title">Nuevo servidor</h2>
-            <button type="button" class="icon-btn" id="ssh-close" title="Cerrar">×</button>
+            <h2 id="ssh-title" data-i18n="t355">Nuevo servidor</h2>
+            <button type="button" class="icon-btn" id="ssh-close" data-i18n-title="a81" title="Cerrar">×</button>
           </div>
           <form id="ssh-form" autocomplete="off">
             <div class="grid2">
-              <label>Nombre mostrado <input id="ssh-label" placeholder="Servidor web prod" /></label>
-              <label>Host <input id="ssh-host" placeholder="alias ~/.ssh/config, nombre o IP" spellcheck="false" required /></label>
-              <label>Usuario <input id="ssh-user" placeholder="por defecto: config SSH" spellcheck="false" /></label>
-              <label>Puerto <input id="ssh-port" type="number" min="1" max="65535" placeholder="22" /></label>
+              <label><span data-i18n="t356">Nombre mostrado</span> <input id="ssh-label" data-i18n-placeholder="a24" placeholder="Servidor web prod" /></label>
+              <label><span data-i18n="t357">Host</span> <input id="ssh-host" data-i18n-placeholder="a25" placeholder="alias ~/.ssh/config, nombre o IP" spellcheck="false" required /></label>
+              <label><span data-i18n="t358">Usuario</span> <input id="ssh-user" data-i18n-placeholder="a26" placeholder="por defecto: config SSH" spellcheck="false" /></label>
+              <label><span data-i18n="t359">Puerto</span> <input id="ssh-port" type="number" min="1" max="65535" placeholder="22" /></label>
             </div>
-            <label>Autenticación
+            <label><span data-i18n="t360">Autenticación</span>
               <select id="ssh-auth">
-                <option value="key">Clave SSH o agente</option>
-                <option value="password">Contraseña (y código 2FA)</option>
+                <option value="key" data-i18n="t361">Clave SSH o agente</option>
+                <option value="password" data-i18n="t362">Contraseña (y código 2FA)</option>
               </select>
             </label>
-            <label data-auth="key">Clave privada (opcional) <input id="ssh-key" placeholder="~/.ssh/id_ed25519 — si no, agente SSH" spellcheck="false" /></label>
+            <label data-auth="key"><span data-i18n="t363">Clave privada (opcional)</span> <input id="ssh-key" data-i18n-placeholder="a27" placeholder="~/.ssh/id_ed25519 — si no, agente SSH" spellcheck="false" /></label>
             <div data-auth="password" hidden>
-              <label>Contraseña <input id="ssh-password" type="password" autocomplete="off" placeholder="vacío: se pide en cada conexión" /></label>
-              <label class="check"><input id="ssh-save-password" type="checkbox" checked /> Guardar en el llavero del sistema</label>
+              <label><span data-i18n="t364">Contraseña</span> <input id="ssh-password" type="password" autocomplete="off" data-i18n-placeholder="a28" placeholder="vacío: se pide en cada conexión" /></label>
+              <label class="check"><input id="ssh-save-password" type="checkbox" checked /> <span data-i18n="t365">Guardar en el llavero del sistema</span></label>
               <p class="muted small" id="ssh-password-status"></p>
             </div>
-            <p class="muted small">Usa el cliente OpenSSH del sistema: se aplican tus alias, <code>ProxyJump</code> y claves de <code>~/.ssh/config</code>. Con contraseña, los códigos 2FA se piden al conectar, y luego la conexión se reutiliza 10 min (salvo en Windows, donde cada comando se autentica).</p>
+            <p class="muted small"><span data-i18n="t366">Usa el cliente OpenSSH del sistema: se aplican tus alias,</span> <code data-i18n="t367">ProxyJump</code> <span data-i18n="t368">y claves de</span> <code data-i18n="t369">~/.ssh/config</code><span data-i18n="t370">. Con contraseña, los códigos 2FA se piden al conectar, y luego la conexión se reutiliza 10 min (salvo en Windows, donde cada comando se autentica).</span></p>
             <div class="row end">
-              <button type="button" class="btn-ghost sm danger" id="ssh-delete" hidden>Eliminar</button>
-              <button type="submit" class="btn-primary sm" id="ssh-test">Conectar</button>
+              <button type="button" class="btn-ghost sm danger" id="ssh-delete" hidden data-i18n="t371">Eliminar</button>
+              <button type="submit" class="btn-primary sm" id="ssh-test" data-i18n="t372">Conectar</button>
             </div>
           </form>
           <div id="ssh-result"></div>
           <div id="ssh-browser" hidden>
             <div class="row">
               <input id="ssh-path" spellcheck="false" />
-              <button type="button" class="btn-ghost sm" id="ssh-go">Ir</button>
+              <button type="button" class="btn-ghost sm" id="ssh-go" data-i18n="t373">Ir</button>
             </div>
             <div id="ssh-dirs"></div>
             <div class="row end">
-              <button type="button" class="btn-primary" id="ssh-open">Abrir esta carpeta</button>
+              <button type="button" class="btn-primary" id="ssh-open" data-i18n="t374">Abrir esta carpeta</button>
             </div>
           </div>
         </section>
@@ -701,51 +707,51 @@
     <dialog id="ssh-prompt">
       <form id="ssh-prompt-form" autocomplete="off">
         <div class="settings-head">
-          <h2 id="ssh-prompt-title">Conexión SSH</h2>
+          <h2 id="ssh-prompt-title" data-i18n="t375">Conexión SSH</h2>
         </div>
         <fieldset>
-          <p class="ssh-msg error" id="ssh-prompt-retry" hidden>Contraseña rechazada, inténtalo de nuevo.</p>
+          <p class="ssh-msg error" id="ssh-prompt-retry" hidden data-i18n="t376">Contraseña rechazada, inténtalo de nuevo.</p>
           <label><span id="ssh-prompt-text"></span> <input id="ssh-prompt-input" type="password" autocomplete="off" spellcheck="false" /></label>
-          <label class="check" id="ssh-prompt-save-row"><input id="ssh-prompt-save" type="checkbox" /> Guardar en el llavero del sistema</label>
+          <label class="check" id="ssh-prompt-save-row"><input id="ssh-prompt-save" type="checkbox" /> <span data-i18n="t377">Guardar en el llavero del sistema</span></label>
         </fieldset>
         <div class="dialog-actions">
-          <button type="button" class="btn-ghost" id="ssh-prompt-cancel">Cancelar</button>
-          <button type="submit" class="btn-primary">Aceptar</button>
+          <button type="button" class="btn-ghost" id="ssh-prompt-cancel" data-i18n="t378">Cancelar</button>
+          <button type="submit" class="btn-primary" data-i18n="t379">Aceptar</button>
         </div>
       </form>
     </dialog>
 
     <dialog id="screen-control" class="sc-dialog">
       <div class="settings-head">
-        <h2>Venice controla la pantalla</h2>
-        <button type="button" id="sc-close" class="icon-btn" title="Cerrar">
+        <h2 data-i18n="t380">Venice controla la pantalla</h2>
+        <button type="button" id="sc-close" class="icon-btn" data-i18n-title="a82" title="Cerrar">
           <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>
         </button>
       </div>
       <div id="sc-setup">
-        <p class="sc-hint">Escribe qué quieres que haga Venice en tu pantalla. Verás <b>cada acción antes</b> de que ocurra y tendrás que aprobarla. Puedes parar cuando quieras.</p>
-        <textarea id="sc-goal" rows="3" placeholder="Ej.: abre el Bloc de notas y escribe «hola»"></textarea>
-        <label class="sc-check"><input type="checkbox" id="sc-auto" /> Aprobar automáticamente, sin freno (con cuidado)</label>
+        <p class="sc-hint"><span data-i18n="t381">Escribe qué quieres que haga Venice en tu pantalla. Verás</span> <b data-i18n="t382">cada acción antes</b> <span data-i18n="t383">de que ocurra y tendrás que aprobarla. Puedes parar cuando quieras.</span></p>
+        <textarea id="sc-goal" rows="3" data-i18n-placeholder="a29" placeholder="Ej.: abre el Bloc de notas y escribe «hola»"></textarea>
+        <label class="sc-check"><input type="checkbox" id="sc-auto" /> <span data-i18n="t384">Aprobar automáticamente, sin freno (con cuidado)</span></label>
       </div>
       <div id="sc-log" class="sc-log"></div>
       <div class="dialog-actions">
-        <button type="button" id="sc-stop" class="btn-ghost" hidden>Parar</button>
-        <button type="button" id="sc-reject" class="btn-ghost" hidden>Rechazar</button>
-        <button type="button" id="sc-approve" class="btn-primary" hidden>Aprobar y ejecutar</button>
-        <button type="button" id="sc-start" class="btn-primary">Empezar</button>
+        <button type="button" id="sc-stop" class="btn-ghost" hidden data-i18n="t385">Parar</button>
+        <button type="button" id="sc-reject" class="btn-ghost" hidden data-i18n="t386">Rechazar</button>
+        <button type="button" id="sc-approve" class="btn-primary" hidden data-i18n="t387">Aprobar y ejecutar</button>
+        <button type="button" id="sc-start" class="btn-primary" data-i18n="t388">Empezar</button>
       </div>
     </dialog>
     <dialog id="close-confirm">
       <form id="close-confirm-form">
         <div class="settings-head">
-          <h2>¿Cerrar Venice?</h2>
+          <h2 data-i18n="t389">¿Cerrar Venice?</h2>
         </div>
         <fieldset>
-          <p class="muted" id="close-confirm-msg">Hay una respuesta en curso. Si cierras ahora, se perderá.</p>
+          <p class="muted" id="close-confirm-msg" data-i18n="t390">Hay una respuesta en curso. Si cierras ahora, se perderá.</p>
         </fieldset>
         <div class="dialog-actions">
-          <button type="button" class="btn-ghost" id="close-confirm-no">Seguir trabajando</button>
-          <button type="button" class="btn-primary" id="close-confirm-yes">Cerrar igual</button>
+          <button type="button" class="btn-ghost" id="close-confirm-no" data-i18n="t391">Seguir trabajando</button>
+          <button type="button" class="btn-primary" id="close-confirm-yes" data-i18n="t392">Cerrar igual</button>
         </div>
       </form>
     </dialog>
@@ -753,37 +759,37 @@
     <dialog id="import-dialog">
       <form id="import-form" autocomplete="off">
         <div class="settings-head">
-          <h2>Importar conversación</h2>
+          <h2 data-i18n="t393">Importar conversación</h2>
         </div>
         <fieldset>
-          <p class="muted small">Pasa archivos de chats (o pega el texto de un chat). Cada conversación se guarda en la app y Venice la recibe como contexto en tu primer mensaje, junto con las instrucciones para usar código en tu PC.</p>
+          <p class="muted small" data-i18n="t394">Pasa archivos de chats (o pega el texto de un chat). Cada conversación se guarda en la app y Venice la recibe como contexto en tu primer mensaje, junto con las instrucciones para usar código en tu PC.</p>
           <div id="import-drop" class="import-drop" tabindex="0">
-            <strong>Arrastra aquí tus archivos</strong>
-            <span class="muted small">o <button type="button" class="btn-ghost sm" id="import-pick">Elegir archivos…</button></span>
-            <span class="muted small">.txt · .md · .json · .html · .zip (también la copia de seguridad de Venice) · varios a la vez</span>
+            <strong data-i18n="t395">Arrastra aquí tus archivos</strong>
+            <span class="muted small">o <button type="button" class="btn-ghost sm" id="import-pick" data-i18n="t396">Elegir archivos…</button></span>
+            <span class="muted small" data-i18n="t397">.txt · .md · .json · .html · .zip (también la copia de seguridad de Venice) · varios a la vez</span>
             <input id="import-files" type="file" multiple accept=".txt,.md,.markdown,.json,.html,.htm,.zip,.log,.csv" hidden />
           </div>
           <ul id="import-found" class="import-found" hidden></ul>
           <details id="import-opera" class="import-opera">
-            <summary>¿Tus chats del modo Agente están en Opera u otro navegador? Tráelos todos de una vez</summary>
+            <summary data-i18n="t398">¿Tus chats del modo Agente están en Opera u otro navegador? Tráelos todos de una vez</summary>
             <ol class="small">
-              <li><button type="button" class="btn-primary sm" id="import-copy-code">Copiar código para Opera</button></li>
-              <li>En Opera, abre <strong>venice.ai</strong> con tu cuenta y pulsa <strong>F12</strong> (o Ctrl+Mayús+I) y entra en la pestaña <strong>Console</strong>.</li>
-              <li>Pega el código con <strong>Ctrl+V</strong> y pulsa <strong>Enter</strong>. Si la consola no te deja pegar, escribe <code>allow pasting</code>, pulsa Enter y vuelve a pegar.</li>
-              <li>Se descarga <strong>venice-chats-agente.json</strong>: arrástralo aquí arriba y pulsa <strong>Importar</strong>.</li>
+              <li><button type="button" class="btn-primary sm" id="import-copy-code" data-i18n="t399">Copiar código para Opera</button></li>
+              <li><span data-i18n="t400">En Opera, abre</span> <strong data-i18n="t401">venice.ai</strong> <span data-i18n="t402">con tu cuenta y pulsa</span> <strong>F12</strong> <span data-i18n="t403">(o Ctrl+Mayús+I) y entra en la pestaña</span> <strong data-i18n="t404">Console</strong>.</li>
+              <li><span data-i18n="t405">Pega el código con</span> <strong data-i18n="t406">Ctrl+V</strong> <span data-i18n="t407">y pulsa</span> <strong data-i18n="t408">Enter</strong><span data-i18n="t409">. Si la consola no te deja pegar, escribe</span> <code data-i18n="t410">allow pasting</code><span data-i18n="t411">, pulsa Enter y vuelve a pegar.</span></li>
+              <li><span data-i18n="t412">Se descarga</span> <strong data-i18n="t413">venice-chats-agente.json</strong><span data-i18n="t414">: arrástralo aquí arriba y pulsa</span> <strong data-i18n="t415">Importar</strong>.</li>
             </ol>
-            <p class="muted small">El código solo lee tus chats de Venice guardados en ese navegador y los guarda en un archivo; no envía nada a ningún sitio.</p>
+            <p class="muted small" data-i18n="t416">El código solo lee tus chats de Venice guardados en ese navegador y los guarda en un archivo; no envía nada a ningún sitio.</p>
           </details>
           <details id="import-paste">
-            <summary>…o pega el texto de un chat</summary>
-            <label>Título <input id="import-title" type="text" placeholder="Por ejemplo: Juego en Godot" /></label>
-            <label>Conversación <textarea id="import-text" rows="10" spellcheck="false" placeholder="En Opera abre el chat, pulsa Ctrl+A y Ctrl+C, y pégalo aquí con Ctrl+V…"></textarea></label>
+            <summary data-i18n="t417">…o pega el texto de un chat</summary>
+            <label><span data-i18n="t418">Título</span> <input id="import-title" type="text" data-i18n-placeholder="a30" placeholder="Por ejemplo: Juego en Godot" /></label>
+            <label><span data-i18n="t419">Conversación</span> <textarea id="import-text" rows="10" spellcheck="false" data-i18n-placeholder="a31" placeholder="En Opera abre el chat, pulsa Ctrl+A y Ctrl+C, y pégalo aquí con Ctrl+V…"></textarea></label>
           </details>
           <p class="muted small" id="import-count"></p>
         </fieldset>
         <div class="dialog-actions">
-          <button type="button" class="btn-ghost" id="import-cancel">Cancelar</button>
-          <button type="submit" class="btn-primary">Importar</button>
+          <button type="button" class="btn-ghost" id="import-cancel" data-i18n="t420">Cancelar</button>
+          <button type="submit" class="btn-primary" data-i18n="t421">Importar</button>
         </div>
       </form>
     </dialog>
@@ -791,41 +797,41 @@
     <dialog id="project-dialog">
       <form id="project-form" autocomplete="off">
         <div class="settings-head">
-          <h2 id="project-title">Nuevo proyecto</h2>
+          <h2 id="project-title" data-i18n="t422">Nuevo proyecto</h2>
         </div>
         <fieldset>
-          <label>Nombre <input id="p-name" required maxlength="80" placeholder="P. ej.: Tesis, Cliente Pérez, Homelab…" /></label>
+          <label><span data-i18n="t423">Nombre</span> <input id="p-name" required maxlength="80" data-i18n-placeholder="a32" placeholder="P. ej.: Tesis, Cliente Pérez, Homelab…" /></label>
           <div class="p-ws-field">
-            <span class="p-ws-label">Carpeta de trabajo (agente de código)</span>
+            <span class="p-ws-label" data-i18n="t424">Carpeta de trabajo (agente de código)</span>
             <div class="p-ws">
-              <span id="p-ws-current" class="muted small">Ninguna: cada sesión de código elige su carpeta</span>
+              <span id="p-ws-current" class="muted small" data-i18n="t425">Ninguna: cada sesión de código elige su carpeta</span>
               <span class="row">
-                <button type="button" class="btn-ghost sm" id="p-ws-local">Carpeta local…</button>
-                <button type="button" class="btn-ghost sm" id="p-ws-ssh">Servidor SSH…</button>
-                <button type="button" class="icon-btn sm" id="p-ws-clear" title="Quitar la carpeta" hidden>×</button>
+                <button type="button" class="btn-ghost sm" id="p-ws-local" data-i18n="t426">Carpeta local…</button>
+                <button type="button" class="btn-ghost sm" id="p-ws-ssh" data-i18n="t427">Servidor SSH…</button>
+                <button type="button" class="icon-btn sm" id="p-ws-clear" data-i18n-title="a83" title="Quitar la carpeta" hidden>×</button>
               </span>
             </div>
           </div>
-          <label>Instrucciones (se añaden a cada conversación del proyecto)
-            <textarea id="p-instructions" rows="6" placeholder="P. ej.: Ayudas a redactar la documentación de mi homelab Proxmox. Responde en español, con comandos listos para copiar."></textarea>
+          <label><span data-i18n="t428">Instrucciones (se añaden a cada conversación del proyecto)</span>
+            <textarea id="p-instructions" rows="6" data-i18n-placeholder="a33" placeholder="P. ej.: Ayudas a redactar la documentación de mi homelab Proxmox. Responde en español, con comandos listos para copiar."></textarea>
           </label>
         </fieldset>
         <fieldset>
-          <legend>Archivos de referencia</legend>
+          <legend data-i18n="t429">Archivos de referencia</legend>
           <div id="p-files"></div>
           <div class="row">
-            <button type="button" class="btn-ghost sm" id="p-add">+ Añadir archivos</button>
+            <button type="button" class="btn-ghost sm" id="p-add" data-i18n="t430">+ Añadir archivos</button>
             <span class="muted small" id="p-size"></span>
           </div>
           <input id="p-file-input" type="file" multiple hidden />
-          <p class="muted small">Texto, Markdown, código, CSV o PDF. Su contenido acompaña a cada mensaje enviado en el proyecto: usa documentos concretos. Se guardan solo en este dispositivo.</p>
+          <p class="muted small" data-i18n="t431">Texto, Markdown, código, CSV o PDF. Su contenido acompaña a cada mensaje enviado en el proyecto: usa documentos concretos. Se guardan solo en este dispositivo.</p>
         </fieldset>
         <p id="project-error" class="error" hidden></p>
         <div class="dialog-actions">
-          <button type="button" class="btn-ghost danger" id="p-delete" hidden>Eliminar el proyecto</button>
+          <button type="button" class="btn-ghost danger" id="p-delete" hidden data-i18n="t432">Eliminar el proyecto</button>
           <span class="spacer"></span>
-          <button type="button" class="btn-ghost" id="p-cancel">Cancelar</button>
-          <button type="submit" class="btn-primary" id="p-save">Guardar</button>
+          <button type="button" class="btn-ghost" id="p-cancel" data-i18n="t433">Cancelar</button>
+          <button type="submit" class="btn-primary" id="p-save" data-i18n="t434">Guardar</button>
         </div>
       </form>
     </dialog>
@@ -833,10 +839,10 @@
     <dialog id="gallery">
       <div class="gallery-wrap">
         <div class="settings-head">
-          <h2>Galería</h2>
-          <button type="button" class="icon-btn" id="gallery-close" title="Cerrar">×</button>
+          <h2 data-i18n="t435">Galería</h2>
+          <button type="button" class="icon-btn" id="gallery-close" data-i18n-title="a84" title="Cerrar">×</button>
         </div>
-        <input id="gallery-search" type="search" placeholder="Buscar en las descripciones…" autocomplete="off" />
+        <input id="gallery-search" type="search" data-i18n-placeholder="a34" placeholder="Buscar en las descripciones…" autocomplete="off" />
         <div id="gallery-grid"></div>
       </div>
     </dialog>
@@ -844,42 +850,42 @@
     <dialog id="char-dialog">
       <div class="char-wrap">
         <div class="settings-head">
-          <h2>Personajes de Venice</h2>
+          <h2 data-i18n="t436">Personajes de Venice</h2>
         </div>
-        <input id="char-search" type="search" placeholder="Buscar (nombre, descripción, #etiqueta)…" autocomplete="off" />
+        <input id="char-search" type="search" data-i18n-placeholder="a35" placeholder="Buscar (nombre, descripción, #etiqueta)…" autocomplete="off" />
         <div id="char-list"></div>
-        <p class="muted small">El personaje reemplaza el prompt de Venice en esta conversación; tus instrucciones dejan de aplicarse mientras esté elegido.</p>
+        <p class="muted small" data-i18n="t437">El personaje reemplaza el prompt de Venice en esta conversación; tus instrucciones dejan de aplicarse mientras esté elegido.</p>
         <div class="dialog-actions">
-          <button type="button" class="btn-ghost" id="char-cancel">Cerrar</button>
+          <button type="button" class="btn-ghost" id="char-cancel" data-i18n="t438">Cerrar</button>
         </div>
       </div>
     </dialog>
 
-    <dialog id="lightbox" aria-label="Image">
-      <div class="lb-stage" id="lb-stage"><img id="lb-img" alt="image" draggable="false" /></div>
+    <dialog id="lightbox" data-i18n-aria-label="a96" aria-label="Image">
+      <div class="lb-stage" id="lb-stage"><img id="lb-img" data-i18n-alt="a97" alt="image" draggable="false" /></div>
       <form class="lb-edit" id="lb-edit" hidden>
-        <input id="lb-edit-input" placeholder="Describe el cambio (p. ej.: reemplaza el cielo por un cielo estrellado)" autocomplete="off" />
-        <button type="submit" class="btn-primary sm">Editar</button>
-        <button type="button" class="btn-ghost sm" data-lb="edit-cancel">Cancelar</button>
+        <input id="lb-edit-input" data-i18n-placeholder="a36" placeholder="Describe el cambio (p. ej.: reemplaza el cielo por un cielo estrellado)" autocomplete="off" />
+        <button type="submit" class="btn-primary sm" data-i18n="t439">Editar</button>
+        <button type="button" class="btn-ghost sm" data-lb="edit-cancel" data-i18n="t440">Cancelar</button>
       </form>
       <div class="lb-bar">
-        <button type="button" class="icon-btn" data-lb="out" title="Alejar (−)">−</button>
-        <button type="button" class="lb-zoom" data-lb="fit" title="Ajustar a la ventana (0)" id="lb-zoom">100 %</button>
-        <button type="button" class="icon-btn" data-lb="in" title="Acercar (+)">+</button>
-        <button type="button" class="icon-btn" data-lb="actual" title="Tamaño real (1)">1:1</button>
+        <button type="button" class="icon-btn" data-lb="out" data-i18n-title="a85" title="Alejar (−)">−</button>
+        <button type="button" class="lb-zoom" data-lb="fit" data-i18n-title="a86" title="Ajustar a la ventana (0)" id="lb-zoom">100 %</button>
+        <button type="button" class="icon-btn" data-lb="in" data-i18n-title="a87" title="Acercar (+)">+</button>
+        <button type="button" class="icon-btn" data-lb="actual" data-i18n-title="a88" title="Tamaño real (1)">1:1</button>
         <span class="lb-actions" id="lb-actions">
-          <button type="button" class="lb-zoom" data-lb="upscale2" title="Ampliar la resolución ×2">Ampliar ×2</button>
-          <button type="button" class="lb-zoom" data-lb="upscale4" title="Ampliar la resolución ×4">×4</button>
-          <button type="button" class="lb-zoom" data-lb="background" title="Quitar el fondo (PNG transparente)">Recortar</button>
-          <button type="button" class="lb-zoom" data-lb="edit" title="Editar la imagen con una instrucción">Editar…</button>
+          <button type="button" class="lb-zoom" data-lb="upscale2" data-i18n-title="a89" title="Ampliar la resolución ×2" data-i18n="t441">Ampliar ×2</button>
+          <button type="button" class="lb-zoom" data-lb="upscale4" data-i18n-title="a90" title="Ampliar la resolución ×4">×4</button>
+          <button type="button" class="lb-zoom" data-lb="background" data-i18n-title="a91" title="Quitar el fondo (PNG transparente)" data-i18n="t442">Recortar</button>
+          <button type="button" class="lb-zoom" data-lb="edit" data-i18n-title="a92" title="Editar la imagen con una instrucción" data-i18n="t443">Editar…</button>
         </span>
         <span class="lb-status" id="lb-status"></span>
         <span class="spacer"></span>
-        <button type="button" class="lb-zoom" data-lb="open" id="lb-open" title="Abrir la conversación de la imagen">Abrir la conversación</button>
-        <button type="button" class="icon-btn" data-lb="save" title="Guardar la imagen" id="lb-save">
+        <button type="button" class="lb-zoom" data-lb="open" id="lb-open" data-i18n-title="a93" title="Abrir la conversación de la imagen" data-i18n="t444">Abrir la conversación</button>
+        <button type="button" class="icon-btn" data-lb="save" data-i18n-title="a94" title="Guardar la imagen" id="lb-save">
           <svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14" /></svg>
         </button>
-        <button type="button" class="icon-btn" data-lb="close" title="Cerrar (Esc)">×</button>
+        <button type="button" class="icon-btn" data-lb="close" data-i18n-title="a95" title="Cerrar (Esc)">×</button>
       </div>
     </dialog>
 
