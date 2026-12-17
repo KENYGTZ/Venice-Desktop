@@ -12,6 +12,8 @@ import { saveCurrent } from "./run";
 import { ensureAgent, WEB_MODEL } from "./web-run";
 import { readChatFiles, type ImportedChat } from "./chat-files";
 import { escapeHtml } from "./markdown";
+import { veniceExportSnippet } from "./venice-export";
+import { copy } from "./ui";
 
 /** Más allá de esto se conserva el final de la conversación (lo más reciente). */
 export const MAX_IMPORT_CHARS = 60_000;
@@ -146,6 +148,14 @@ async function doImport() {
 export function initImport() {
   textIn().addEventListener("input", render);
   $("#import-cancel").addEventListener("click", () => dlg().close());
+  $("#import-copy-code").addEventListener("click", async (e) => {
+    try {
+      await copy(veniceExportSnippet(), e.currentTarget as HTMLElement);
+      toast("Código copiado: pégalo en la consola (F12) de la pestaña de Venice en Opera.");
+    } catch (err) {
+      toast(`No se pudo copiar: ${errMsg(err)}`, true);
+    }
+  });
   $("#import-pick").addEventListener("click", (e) => {
     e.stopPropagation();
     fileIn().click();

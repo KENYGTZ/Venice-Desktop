@@ -669,6 +669,16 @@
             <input id="import-files" type="file" multiple accept=".txt,.md,.markdown,.json,.html,.htm,.zip,.log,.csv" hidden />
           </div>
           <ul id="import-found" class="import-found" hidden></ul>
+          <details id="import-opera" class="import-opera">
+            <summary>¿Tus chats del modo Agente están en Opera u otro navegador? Tráelos todos de una vez</summary>
+            <ol class="small">
+              <li><button type="button" class="btn-primary sm" id="import-copy-code">Copiar código para Opera</button></li>
+              <li>En Opera, abre <strong>venice.ai</strong> con tu cuenta y pulsa <strong>F12</strong> (o Ctrl+Mayús+I) y entra en la pestaña <strong>Console</strong>.</li>
+              <li>Pega el código con <strong>Ctrl+V</strong> y pulsa <strong>Enter</strong>. Si la consola no te deja pegar, escribe <code>allow pasting</code>, pulsa Enter y vuelve a pegar.</li>
+              <li>Se descarga <strong>venice-chats-agente.json</strong>: arrástralo aquí arriba y pulsa <strong>Importar</strong>.</li>
+            </ol>
+            <p class="muted small">El código solo lee tus chats de Venice guardados en ese navegador y los guarda en un archivo; no envía nada a ningún sitio.</p>
+          </details>
           <details id="import-paste">
             <summary>…o pega el texto de un chat</summary>
             <label>Título <input id="import-title" type="text" placeholder="Por ejemplo: Juego en Godot" /></label>

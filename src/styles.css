@@ -709,6 +709,9 @@ table.usage th { color: var(--muted); font-weight: 500; }
 .import-found li { display: flex; justify-content: space-between; gap: 10px; padding: 4px 8px; border-bottom: 1px solid var(--border); }
 .import-found li small { color: var(--muted); white-space: nowrap; }
 .import-found li.note { color: var(--danger, #b42318); }
+.import-opera { margin: 6px 0 10px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 12px; }
+.import-opera summary { cursor: pointer; font-weight: 600; }
+.import-opera ol { margin: 10px 0 6px; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
 #import-paste summary { cursor: pointer; color: var(--muted); margin: 6px 0; }
 #import-text { width: 100%; resize: vertical; font-family: var(--mono, monospace); font-size: 12px; }
 .msg.imported details { border: 1px solid var(--border); border-radius: 12px; padding: 8px 12px; background: var(--bg-hover); }
